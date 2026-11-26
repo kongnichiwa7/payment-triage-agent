@@ -1,0 +1,8 @@
+.superpowers/
+runs/
+.env
+__pycache__/
+*.egg-info/
+.venv/
+env/
+.DS_Store

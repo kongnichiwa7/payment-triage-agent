@@ -1,0 +1,7 @@
+model_id: claude-sonnet-5-5
+temperature: 0.3
+max_tokens: 1024
+prompt_version: v1
+prompt_path: src/triage/agent/prompts/system_v1.md
+kb_dir: data/kb
+tool_permissions: [read_kb, draft_resolution, escalate, submit_final]

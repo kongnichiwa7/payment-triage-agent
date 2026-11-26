@@ -73,3 +73,25 @@ def test_questionnaire_capture_saves_json(tmp_path):
     ans = capture_intake("uc1", lambda _p: next(replies), tmp_path)
     assert json.loads((tmp_path / "uc1.json").read_text()) == ans
     assert ans["Q3a"] is True and ans["Q10"] == ["kb1", "kb2"]
+
+
+def test_no_missing_flag_when_rule_already_fails_on_present_answer():
+    res = evaluate_tier({"Q6": "low"}, [ACC])
+    assert res.tier == "baseline"
+    assert "MISSING:Q5" not in res.fired
+
+
+def test_missing_flag_when_rule_could_still_fire():
+    res = evaluate_tier({"Q6": "high"}, [ACC])
+    assert res.tier == "enhanced"
+    assert "MISSING:Q5" in res.fired
+
+
+def test_none_or_wrong_type_answer_fails_safe():
+    r = Rule(id="CT", when=[{"question": "Q4", "op": "contains", "value": "send_external"}])
+    for bad in (None, 5):
+        res = evaluate_tier({"Q4": bad}, [r])
+        assert res.tier == "enhanced"
+        assert "MISSING:Q4" in res.fired
+    r_in = Rule(id="IN", when=[{"question": "Q6", "op": "in", "value": None}])
+    assert "MISSING:Q6" in evaluate_tier({"Q6": "high"}, [r_in]).fired

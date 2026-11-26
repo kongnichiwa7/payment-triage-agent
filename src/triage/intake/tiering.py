@@ -57,20 +57,31 @@ def evaluate_tier(answers: dict[str, Any], rules: list[Rule]) -> TierResult:
         if rule.result != "enhanced":
             continue
         holds = True
+        unknown: list[str] = []
         for cond in rule.when:
             op = cond["op"]
             if op not in OPS:
                 raise ValueError(f"unknown op: {op!r} in rule {rule.id}")
             qid = cond["question"]
-            if qid not in answers:
+            ans = answers.get(qid)
+            if ans is None:
+                unknown.append(qid)
+                continue
+            try:
+                ok = _check(ans, op, cond["value"])
+            except TypeError:
+                unknown.append(qid)  # wrong-typed answer: cannot be judged
+                continue
+            if not ok:
+                holds = False
+        if not holds:
+            continue  # rule cannot fire; absent answers are irrelevant
+        if unknown:
+            for qid in unknown:
                 tag = f"MISSING:{qid}"
                 if tag not in missing:
                     missing.append(tag)
-                holds = False
-                continue
-            if holds and not _check(answers[qid], op, cond["value"]):
-                holds = False
-        if holds:
+        else:
             fired.append(rule.id)
     fired += missing
     tier = "enhanced" if fired else "baseline"

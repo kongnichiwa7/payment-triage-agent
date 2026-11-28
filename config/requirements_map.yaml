@@ -10,93 +10,92 @@
 # When all entries are done, run:  REQUIRE_VERIFIED=1 .venv/bin/pytest tests/unit/test_requirements_map.py
 - id: MAS-ACC-01
   source: MAS FEAT – Accountability
-  requirement: Human accountability for AI-driven decisions with customer impact
+  requirement: Use of AIDA in decision-making is approved by an appropriate internal authority, with heightened accountability for decisions with customer impact
   linked_questions: [Q5, Q6]
   when:
     - {question: Q6, op: in, value: [medium, high]}
     - {question: Q5, op: not_equal, value: read_only}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
-- id: MAS-ETH-01
-  source: MAS FEAT – Ethics
-  requirement: Appropriate handling of customer personal data in AI use cases with meaningful customer impact
+  source_ref: "FEAT Principles, Accountability, Principle 7; paras 7.2-7.3"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Wording tightened to match Principle 7. Trigger unchanged."
+- id: AIRM-DATA-01
+  source: MAS Guidelines on AI Risk Management (7 Oct 2026)
+  requirement: Appropriate data privacy and protection measures where customer personal data is processed by AI with meaningful customer impact
   linked_questions: [Q3a, Q6]
   when:
     - {question: Q3a, op: equal, value: true}
     - {question: Q6, op: in, value: [medium, high]}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "AIRM Guidelines 5.4(e)-(f), 4.12(a); IMDA MGF Agentic AI v1.5 s2.1.1 (agent's access to sensitive data)"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Was MAS-ETH-01. FEAT Ethics (Principles 5-6) covers alignment with firm ethical standards, not personal data. Re-sourced to AIRM data privacy/security and renamed."
 - id: MAS-FAIR-01
   source: MAS FEAT – Fairness
-  requirement: Check that AI-driven outcomes do not systematically disadvantage customer groups (informational mapping; does not raise tier)
-  linked_questions: [Q2, Q6]
+  requirement: Individuals or groups are not systematically disadvantaged by AIDA-driven decisions; firm defines fair outcomes and controls to detect unfair outcomes
+  linked_questions: [Q6]
   when:
-    - {question: Q2, op: equal, value: customers}
     - {question: Q6, op: in, value: [medium, high]}
-  result: baseline
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  result: enhanced
+  source_ref: "FEAT Principles, Fairness, Principle 1 (para 5.3); AIRM Guidelines 5.7"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Trigger widened: removed Q2=customers because internal ops agents still produce customer-affecting outcomes. Changed baseline->enhanced; supports bias-pair testing."
 - id: MAS-TRN-01
   source: MAS FEAT – Transparency
-  requirement: Clear disclosure and explainability of AI use where a third-party model informs outcomes (informational mapping; does not raise tier)
-  linked_questions: [Q7, Q8]
+  requirement: Use of AIDA is proactively disclosed to data subjects, with explanations on request of data used and consequences (informational mapping; does not raise tier)
+  linked_questions: [Q2]
   when:
-    - {question: Q7, op: equal, value: true}
+    - {question: Q2, op: equal, value: customers}
   result: baseline
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "FEAT Principles, Transparency, Principles 12-14; AIRM Guidelines 5.5-5.6"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Original mapped transparency to third-party model use, which FEAT Transparency does not cover. Retargeted to customer-facing use. Third-party aspect moved to MAS-AIRM-01."
 - id: MAS-AIRM-01
-  source: MAS AI Risk Management Guidelines (consultation paper)
-  requirement: Third-party AI model risk management where customer PII is processed
+  source: MAS Guidelines on AI Risk Management (7 Oct 2026); MAS FEAT – Accountability
+  requirement: Third-party AI is onboarded and tested with controls proportionate to risk materiality; FI retains accountability for externally sourced models, especially where customer PII is processed
   linked_questions: [Q3a, Q7]
   when:
     - {question: Q7, op: equal, value: true}
     - {question: Q3a, op: equal, value: true}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "AIRM Guidelines 5.10-5.11, 4.12(b)-(c); FEAT Principle 8"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Source label corrected: final Guidelines dated 7 Oct 2026, not consultation paper. Added FEAT P8."
 - id: IMDA-AGT-01
-  source: IMDA Model AI Governance Framework for Agentic AI
+  source: IMDA Model AI Governance Framework for Agentic AI (v1.5)
   requirement: Bound and oversee agent autonomy; autonomous execution needs stronger controls
   linked_questions: [Q5]
   when:
     - {question: Q5, op: equal, value: autonomous}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "IMDA MGF Agentic AI v1.5 s2.1.1 (agent's level of autonomy), s2.1.2, s2.2.2"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Verified. Cited as v1.5 (published 20 May 2026, updated 5 Jun 2026) per document cover."
 - id: IMDA-AGT-02
-  source: IMDA Model AI Governance Framework for Agentic AI
+  source: IMDA Model AI Governance Framework for Agentic AI (v1.5)
   requirement: Limit and control agent actions that change systems of record
   linked_questions: [Q4]
   when:
     - {question: Q4, op: contains, value: write_to_system}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "IMDA MGF Agentic AI v1.5 s2.1.1 (scope of agent's actions: read vs write; reversibility), s2.1.2"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Verified, no change."
 - id: IMDA-AGT-03
-  source: IMDA Model AI Governance Framework for Agentic AI
+  source: IMDA Model AI Governance Framework for Agentic AI (v1.5)
   requirement: Limit and control agent actions that send information externally
   linked_questions: [Q4]
   when:
     - {question: Q4, op: contains, value: send_external}
   result: enhanced
-  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
-  verified_by: null            # your name
-  verified_date: null          # YYYY-MM-DD
-  verifier_notes: ""           # wording changes, judgment calls
+  source_ref: "IMDA MGF Agentic AI v1.5 s2.1.1 (agent's access to external systems; reversibility)"
+  verified_by: Estee
+  verified_date: 2026-11-28
+  verifier_notes: "Verified, no change."

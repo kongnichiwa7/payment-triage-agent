@@ -1,6 +1,7 @@
 """Deterministic tiering. Structured conditions only; nothing is eval()'d."""
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -26,7 +27,7 @@ class Rule(BaseModel):
     result: Literal["baseline", "enhanced"] = "enhanced"
     source_ref: str = "TODO-VERIFY"
     verified_by: str | None = None
-    verified_date: str | None = None
+    verified_date: date | None = None  # YAML parses unquoted YYYY-MM-DD as a date
     verifier_notes: str = ""
 
 

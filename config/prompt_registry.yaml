@@ -1,0 +1,9 @@
+prompts:
+- version: v1
+  file: system_v1.md
+  sha256: 44c4e08b1d681955e759df41952bf62b610542a88f60ede59db8cd666f4d705c
+  author: Claude Code
+  date: '2026-11-28'
+  change_summary: Initial prompt
+  approved_by: null
+  retest_run_id: null

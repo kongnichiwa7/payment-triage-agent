@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Literal, Protocol
 
+import anthropic
+
 from triage.agent.pii import mask_text, tokenise
 from triage.agent.prompt_registry import PromptNotRegistered, verify_active_prompt
 from triage.agent.tools import TOOL_SCHEMAS, ToolContext, execute_tool
@@ -112,7 +114,7 @@ def run_agent(
                     messages=messages,
                 )
                 break
-            except Exception as e:  # noqa: BLE001 - all API errors treated as retryable
+            except anthropic.APIError as e:  # API/connection errors only; other bugs propagate
                 if attempt == MAX_RETRIES:
                     logger.write("error", step=step, error_type=type(e).__name__,
                                  message=mask_text(str(e), tmap), attempts=attempt + 1)

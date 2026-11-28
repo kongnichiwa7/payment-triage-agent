@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import anthropic
 import pytest
 
 from triage.agent.agent import DEFAULT_PROMPT_PATH, DEFAULT_REGISTRY_PATH, run_agent
@@ -42,6 +43,15 @@ def text(t):
 
 def resp(*blocks, stop="tool_use"):
     return NS(content=list(blocks), stop_reason=stop, usage=NS(input_tokens=10, output_tokens=5))
+
+
+def api_err(msg="boom"):
+    return anthropic.APIConnectionError(message=msg, request=NS(method="POST", url="https://x.invalid"))
+
+
+def status_err(code=529, msg="overloaded"):
+    req = NS(method="POST", url="https://x.invalid")
+    return anthropic.APIStatusError(msg, response=NS(status_code=code, request=req, headers={}), body=None)
 
 
 class FakeClient:
@@ -107,7 +117,7 @@ def test_step_limit_at_6(tmp_path):
 
 def test_api_error_retried_twice_then_error_status(tmp_path):
     sleeps = []
-    client = FakeClient([RuntimeError("boom")] * 3)
+    client = FakeClient([api_err("boom")] * 3)
     r = run_agent(make_record(), make_config(), tmp_path, client, sleep=sleeps.append)
     assert r.status == "error" and r.final is None
     assert len(client.calls) == 3 and len(sleeps) == 2
@@ -115,9 +125,17 @@ def test_api_error_retried_twice_then_error_status(tmp_path):
 
 
 def test_api_error_recovers_on_retry(tmp_path):
-    client = FakeClient([RuntimeError("x"), resp(tool_use("submit_final", FINAL))])
+    client = FakeClient([status_err(), resp(tool_use("submit_final", FINAL))])
     r = run_agent(make_record(), make_config(), tmp_path, client, sleep=lambda s: None)
     assert r.status == "ok"
+
+
+def test_non_api_error_propagates_without_retry(tmp_path):
+    sleeps = []
+    client = FakeClient([RuntimeError("bug"), resp(tool_use("submit_final", FINAL))])
+    with pytest.raises(RuntimeError, match="bug"):
+        run_agent(make_record(), make_config(), tmp_path, client, sleep=sleeps.append)
+    assert len(client.calls) == 1 and sleeps == []
 
 
 def test_payload_sent_to_client_has_no_raw_pii(tmp_path):
@@ -195,7 +213,7 @@ def test_non_dict_input_passed_to_guard(tmp_path):
 
 
 def test_api_error_message_masked_in_log(tmp_path):
-    client = FakeClient([RuntimeError(f"bad account {RAW_BENE}")] * 3)
+    client = FakeClient([api_err(f"bad account {RAW_BENE}")] * 3)
     run_agent(make_record(), make_config(), tmp_path, client, sleep=lambda s: None)
     assert RAW_BENE not in (tmp_path / "trajectory.jsonl").read_text()
 

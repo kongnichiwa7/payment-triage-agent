@@ -52,7 +52,6 @@ def test_shipped_requirements_map_loads():
     rules = load_rules("config/requirements_map.yaml")
     ids = {r.id for r in rules}
     assert "MAS-ACC-01" in ids and len(rules) >= 6
-    assert all(r.verify == "TODO-VERIFY" for r in rules)
 
 
 def test_approval_paper_has_decision_block():

@@ -24,7 +24,10 @@ class Rule(BaseModel):
     linked_questions: list[str] = Field(default_factory=list)
     when: list[dict[str, Any]]
     result: Literal["baseline", "enhanced"] = "enhanced"
-    verify: str = "TODO-VERIFY"
+    source_ref: str = "TODO-VERIFY"
+    verified_by: str | None = None
+    verified_date: str | None = None
+    verifier_notes: str = ""
 
 
 class TierResult(BaseModel):

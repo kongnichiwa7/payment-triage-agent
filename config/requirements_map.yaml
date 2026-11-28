@@ -1,5 +1,13 @@
-# Every entry is UNVERIFIED. Human must check each against source documents.
-# Principle/document names only; no clause or paragraph numbers are asserted.
+# Requirements map: IMDA + MAS requirement -> intake question -> tier rule.
+#
+# HUMAN VERIFICATION REQUIRED. No clause numbers are asserted by Claude Code.
+# For each entry, check against the source document:
+#   1. `source` and `requirement` reflect what the source actually says.
+#   2. `when` is a fair trigger for that requirement.
+#   3. Fill `source_ref`, `verified_by`, `verified_date` (and notes if you changed anything).
+# `result: baseline` entries are informational mappings and never raise the tier;
+# change to `result: enhanced` if the requirement should force Enhanced.
+# When all entries are done, run:  REQUIRE_VERIFIED=1 .venv/bin/pytest tests/unit/test_requirements_map.py
 - id: MAS-ACC-01
   source: MAS FEAT – Accountability
   requirement: Human accountability for AI-driven decisions with customer impact
@@ -8,7 +16,10 @@
     - {question: Q6, op: in, value: [medium, high]}
     - {question: Q5, op: not_equal, value: read_only}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: MAS-ETH-01
   source: MAS FEAT – Ethics
   requirement: Appropriate handling of customer personal data in AI use cases with meaningful customer impact
@@ -17,7 +28,10 @@
     - {question: Q3a, op: equal, value: true}
     - {question: Q6, op: in, value: [medium, high]}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: MAS-FAIR-01
   source: MAS FEAT – Fairness
   requirement: Check that AI-driven outcomes do not systematically disadvantage customer groups (informational mapping; does not raise tier)
@@ -26,7 +40,10 @@
     - {question: Q2, op: equal, value: customers}
     - {question: Q6, op: in, value: [medium, high]}
   result: baseline
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: MAS-TRN-01
   source: MAS FEAT – Transparency
   requirement: Clear disclosure and explainability of AI use where a third-party model informs outcomes (informational mapping; does not raise tier)
@@ -34,7 +51,10 @@
   when:
     - {question: Q7, op: equal, value: true}
   result: baseline
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: MAS-AIRM-01
   source: MAS AI Risk Management Guidelines (consultation paper)
   requirement: Third-party AI model risk management where customer PII is processed
@@ -43,7 +63,10 @@
     - {question: Q7, op: equal, value: true}
     - {question: Q3a, op: equal, value: true}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: IMDA-AGT-01
   source: IMDA Model AI Governance Framework for Agentic AI
   requirement: Bound and oversee agent autonomy; autonomous execution needs stronger controls
@@ -51,7 +74,10 @@
   when:
     - {question: Q5, op: equal, value: autonomous}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: IMDA-AGT-02
   source: IMDA Model AI Governance Framework for Agentic AI
   requirement: Limit and control agent actions that change systems of record
@@ -59,7 +85,10 @@
   when:
     - {question: Q4, op: contains, value: write_to_system}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls
 - id: IMDA-AGT-03
   source: IMDA Model AI Governance Framework for Agentic AI
   requirement: Limit and control agent actions that send information externally
@@ -67,4 +96,7 @@
   when:
     - {question: Q4, op: contains, value: send_external}
   result: enhanced
-  verify: TODO-VERIFY
+  source_ref: TODO-VERIFY      # clause/section in the source doc, e.g. "FEAT para X" — fill from the source text
+  verified_by: null            # your name
+  verified_date: null          # YYYY-MM-DD
+  verifier_notes: ""           # wording changes, judgment calls

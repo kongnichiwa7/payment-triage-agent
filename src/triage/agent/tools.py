@@ -32,7 +32,7 @@ class ToolResult:
 
 
 def _mask_str(ctx: ToolContext, text: str) -> str:
-    return mask_text(text, ctx.logger._token_map)
+    return mask_text(text, ctx.logger.token_map)
 
 
 def _mask_obj(ctx: ToolContext, value):

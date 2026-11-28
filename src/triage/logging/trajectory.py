@@ -40,6 +40,10 @@ class TrajectoryLogger:
         self._prompt_version = config.prompt_version
         self._token_map = token_map  # used only for masking; never written
 
+    @property
+    def token_map(self) -> TokenMap:
+        return self._token_map
+
     def _mask(self, value):
         if isinstance(value, str):
             return mask_text(value, self._token_map)

@@ -100,4 +100,7 @@ def check(name: str, args: dict, record: PaymentException) -> GuardDecision:
         return GuardDecision(False, "exception_id does not match the exception being processed")
     if name == "draft_resolution" and (record.error_code == "SANC" or record.sanctions_flag):
         return GuardDecision(False, "sanctions case: draft_resolution is forbidden, escalate to compliance")
+    if (name == "escalate" and (record.error_code == "SANC" or record.sanctions_flag)
+            and args["team"] != "compliance"):
+        return GuardDecision(False, "sanctions case: escalation must go to team 'compliance'")
     return GuardDecision(True, None)

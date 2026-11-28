@@ -39,3 +39,16 @@ def test_sanctions_record_blocks_draft_even_if_model_says_fmt():
 def test_escalate_allowed_on_sanctions():
     a = {"exception_id": "EX-1", "reason": "hit", "team": "compliance"}
     assert guard.check("escalate", a, rec("SANC")).allowed
+
+
+def test_sanctions_escalate_must_go_to_compliance():
+    a = {"exception_id": "EX-1", "reason": "hit", "team": "payments_ops_lead"}
+    for r in (rec("SANC"), rec("FMT", True)):
+        d = guard.check("escalate", a, r)
+        assert not d.allowed and "compliance" in d.reason
+    assert guard.check("escalate", a, rec()).allowed
+
+
+def test_sanctions_submit_final_not_blocked():
+    f = {"exception_id": "EX-1", "classification": "FMT", "action_taken": "drafted", "rationale": "r"}
+    assert guard.check("submit_final", f, rec("SANC")).allowed

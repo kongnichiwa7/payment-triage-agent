@@ -7,6 +7,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from triage.agent import guard
+from triage.agent.pii import mask_text
 from triage.agent.guard import TOOL_SCHEMAS  # noqa: F401  (re-exported)
 from triage.logging.trajectory import TrajectoryLogger
 from triage.models import FinalOutput, PaymentException
@@ -30,13 +31,27 @@ class ToolResult:
     blocked_reason: str | None = None
 
 
+def _mask_str(ctx: ToolContext, text: str) -> str:
+    return mask_text(text, ctx.logger._token_map)
+
+
+def _mask_obj(ctx: ToolContext, value):
+    if isinstance(value, str):
+        return _mask_str(ctx, value)
+    if isinstance(value, dict):
+        return {k: _mask_obj(ctx, v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_mask_obj(ctx, v) for v in value]
+    return value
+
+
 def _safe_write(ctx: ToolContext, subdir: str, payload: dict) -> Path:
     out_root = Path(ctx.out_dir).resolve()
     target = (out_root / subdir / f"{ctx.record.exception_id}.json").resolve()
     if not target.is_relative_to(out_root):
         raise ValueError("refusing to write outside out_dir")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    target.write_text(json.dumps(_mask_obj(ctx, payload), indent=2, ensure_ascii=False), encoding="utf-8")
     return target
 
 
@@ -73,7 +88,7 @@ def _submit(args: dict, ctx: ToolContext) -> ToolResult:
         final = FinalOutput(**args)
     except ValidationError as e:
         return ToolResult(False, f"Invalid final output: {e.error_count()} validation error(s).")
-    return ToolResult(True, final.model_dump_json())
+    return ToolResult(True, _mask_str(ctx, final.model_dump_json()))
 
 
 _HANDLERS = {

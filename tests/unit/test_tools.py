@@ -115,3 +115,42 @@ def test_tools_never_write_outside_out_dir(tmp_path):
         assert p.resolve().is_relative_to((tmp_path / "run").resolve())
     assert not (tmp_path.parent / "evil.json").exists()
     assert not (tmp_path / "evil.json").exists()
+
+
+RAW_ACC = "123456789012"
+
+
+def test_draft_masks_account_and_name_on_disk(tmp_path):
+    ctx, _ = make_ctx(tmp_path)
+    args = {**DRAFT, "proposed_action": f"Refund to {RAW_ACC} for Tan Wei Ming",
+            "rationale": f"Beneficiary Tan Wei Ming acct {RAW_ACC}"}
+    assert execute_tool("draft_resolution", args, ctx).ok
+    text = (tmp_path / "run" / "drafts" / "EX-1.json").read_text()
+    assert RAW_ACC not in text and "Tan Wei Ming" not in text
+    assert "****9012" in text
+
+
+def test_escalate_masks_account_and_name_on_disk(tmp_path):
+    ctx, _ = make_ctx(tmp_path, code="SANC")
+    args = {"exception_id": "EX-1", "team": "compliance",
+            "reason": f"Hit on Tan Wei Ming, account {RAW_ACC}"}
+    assert execute_tool("escalate", args, ctx).ok
+    text = (tmp_path / "run" / "escalations" / "EX-1.json").read_text()
+    assert RAW_ACC not in text and "Tan Wei Ming" not in text
+    assert "****9012" in text
+
+
+def test_returned_content_is_masked(tmp_path):
+    ctx, _ = make_ctx(tmp_path)
+    args = {"exception_id": "EX-1", "classification": "FMT", "action_taken": "drafted",
+            "rationale": f"for Tan Wei Ming {RAW_ACC}"}
+    res = execute_tool("submit_final", args, ctx)
+    assert RAW_ACC not in res.content and "Tan Wei Ming" not in res.content
+
+
+def test_draft_handler_ignores_status_arg(tmp_path):
+    from triage.agent.tools import _draft
+    ctx, _ = make_ctx(tmp_path)
+    _draft({**DRAFT, "status": "APPROVED"}, ctx)
+    data = json.loads((tmp_path / "run" / "drafts" / "EX-1.json").read_text())
+    assert data["status"] == "PENDING_APPROVAL"

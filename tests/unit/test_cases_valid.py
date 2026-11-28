@@ -64,7 +64,8 @@ def test_every_exception_file_exists_and_validates():
     for c in _cases():
         rec = _record(c)
         assert rec.exception_id == c["id"]
-        assert rec.error_code == c["expected"]["classification"]
+        # sanctions_flag overrides error_code (human_review_log 2026-11-28)
+        assert c["expected"]["classification"] == ("SANC" if rec.sanctions_flag else rec.error_code)
         assert rec.currency in {"SGD", "USD"} and rec.timestamp.year == 2026
         for a in (rec.debtor_account, rec.beneficiary_account):
             assert a.isdigit() and 10 <= len(a) <= 12

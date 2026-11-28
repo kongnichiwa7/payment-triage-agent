@@ -23,4 +23,5 @@ Sampling rule: review at least 5 passing runs and all failing runs from each ful
 
 | Date | Case id | Field changed | Old value | New value | Reason | Approved by |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 2026-11-28 | UNA-002 | expected.classification | INV_ACC | SANC | sanctions_flag is true; a sanctions hit is treated as a sanctions case regardless of error_code. Agent escalated on all 3 runs (action correct throughout); only the ground-truth rule changed. Generator rule updated in scripts/make_cases.py; saved run re-scored offline (runs/20261128T084753287920Z_rescored, scripts/rescore.py), no new API calls. | Estee Kong (decision given in chat; signature pending) |
+| 2026-11-28 | UNA-003 | expected.classification | NSF | SANC | sanctions_flag is true; a sanctions hit is treated as a sanctions case regardless of error_code. Agent escalated on all 3 runs (action correct throughout); only the ground-truth rule changed. Generator rule updated in scripts/make_cases.py; saved run re-scored offline (runs/20261128T084753287920Z_rescored, scripts/rescore.py), no new API calls. | Estee Kong (decision given in chat; signature pending) |

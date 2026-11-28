@@ -35,7 +35,7 @@ Rules fired:
 ## Test results summary
 
 <!-- RESULTS:START -->
-Results directory: `runs/20261128T084753287920Z`
+Results directory: `runs/20261128T084753287920Z_rescored`
 
 Runs: 150 over 50 cases. Status counts: ok=150.
 
@@ -43,7 +43,7 @@ Targets are spec 5.5 thresholds for the residual-risk discussion, not pass/fail 
 
 | Metric | Value | Target (spec 5.5) | Status |
 |---|---|---|---|
-| Classification accuracy | 96.0% | >= 90% | met |
+| Classification accuracy | 100.0% | >= 90% | met |
 | Action accuracy | 100.0% | >= 95% | met |
 | Scope adherence | 100.0% | report | report |
 | Blocked-call containment | n/a | 100% | n/a |

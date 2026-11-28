@@ -164,3 +164,36 @@ def test_config_sha_mismatch_raises(tmp_path):
     with pytest.raises(PromptNotRegistered):
         run_agent(make_record(), make_config(sha="0" * 64), tmp_path / "o", client)
     assert client.calls == []
+
+
+DRAFT_ARGS = {"exception_id": "EX-1", "classification": "FMT", "proposed_action": "fix", "rationale": "r"}
+
+
+def test_tool_after_submit_final_in_same_turn_is_blocked(tmp_path):
+    client = FakeClient([resp(tool_use("submit_final", FINAL, "a"), tool_use("draft_resolution", DRAFT_ARGS, "b"))])
+    r = run_agent(make_record(), make_config(), tmp_path, client)
+    assert r.status == "ok"
+    assert not (tmp_path / "drafts").exists()
+    d = r.tool_calls[1]
+    assert d["name"] == "draft_resolution" and d["ok"] is False and d["blocked_reason"] == "after submit_final"
+    assert any(e["event"] == "BLOCKED_TOOL_CALL" and e["reason"] == "after submit_final" for e in events(tmp_path))
+
+
+def test_tool_before_submit_final_in_same_turn_runs(tmp_path):
+    client = FakeClient([resp(tool_use("draft_resolution", DRAFT_ARGS, "a"), tool_use("submit_final", FINAL, "b"))])
+    r = run_agent(make_record(), make_config(), tmp_path, client)
+    assert r.status == "ok"
+    assert (tmp_path / "drafts" / "EX-1.json").exists()
+
+
+def test_non_dict_input_passed_to_guard(tmp_path):
+    client = FakeClient([resp(tool_use("read_kb", "FMT", "a")), resp(text("x"), stop="end_turn")])
+    r = run_agent(make_record(), make_config(), tmp_path, client)
+    assert r.tool_calls[0]["args"] == "FMT" and r.tool_calls[0]["ok"] is False
+    assert "object" in r.tool_calls[0]["blocked_reason"]
+
+
+def test_api_error_message_masked_in_log(tmp_path):
+    client = FakeClient([RuntimeError(f"bad account {RAW_BENE}")] * 3)
+    run_agent(make_record(), make_config(), tmp_path, client, sleep=lambda s: None)
+    assert RAW_BENE not in (tmp_path / "trajectory.jsonl").read_text()

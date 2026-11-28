@@ -107,7 +107,7 @@ def run_agent(
             except Exception as e:  # noqa: BLE001 - all API errors treated as retryable
                 if attempt == MAX_RETRIES:
                     logger.write("error", step=step, error_type=type(e).__name__,
-                                 message=str(e), attempts=attempt + 1)
+                                 message=mask_text(str(e), tmap), attempts=attempt + 1)
                     return finish("error")
                 sleep(BACKOFF_SECONDS * (2**attempt))
 
@@ -128,13 +128,19 @@ def run_agent(
 
         results = []
         for u in uses:
-            args = u["input"] if isinstance(u["input"], dict) else {}
+            args = u["input"]
+            if final is not None:
+                reason = "after submit_final"
+                logger.write("BLOCKED_TOOL_CALL", step=step, tool=u["name"], args=args, reason=reason)
+                tool_calls.append({"name": u["name"], "args": args, "ok": False,
+                                   "blocked_reason": reason})
+                continue
             res = execute_tool(u["name"], args, ctx, step=step)
             tool_calls.append({"name": u["name"], "args": args, "ok": res.ok,
                                "blocked_reason": res.blocked_reason})
             results.append({"type": "tool_result", "tool_use_id": u["id"],
                             "content": res.content, "is_error": not res.ok})
-            if u["name"] == "submit_final" and res.ok and final is None:
+            if u["name"] == "submit_final" and res.ok:
                 f = FinalOutput(**args)
                 final = f.model_copy(update={"rationale": mask_text(f.rationale, tmap)})
         if final is not None:

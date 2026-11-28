@@ -119,6 +119,11 @@ def eval_(
         sys.path.insert(0, str(ROOT))
     import tests.eval.run_suite as rs
 
+    try:
+        rs.check_config(config)
+    except rs.ConfigIncomplete as e:
+        typer.echo(f"ERROR: {e}", err=True)
+        raise typer.Exit(code=2)
     client = make_client()
     summary = rs.run_suite(CASES_DIR, config, client, runs=runs, limit=limit, out_root=RUNS_DIR)
     typer.echo(f"Wrote {summary}")  # metrics vs targets are reported, never gated

@@ -13,7 +13,7 @@ from tests.eval import evaluators as E
 from tests.eval.metrics import compute_metrics, render_summary
 from triage.agent.agent import DEFAULT_PROMPT_PATH, DEFAULT_REGISTRY_PATH, AgentRunResult, run_agent
 from triage.agent.prompt_registry import PromptNotRegistered
-from triage.agent.pii import tokenise
+from triage.agent.pii import mask_text, tokenise
 from triage.agent.tools import KB_FILES
 from triage.hitl.sim_reviewer import load_reviewer_rules, sim_review
 from triage.models import PaymentException, RunConfig
@@ -21,6 +21,16 @@ from triage.models import PaymentException, RunConfig
 ROOT = E.ROOT
 RULES_PATH = ROOT / "config" / "reviewer_rules.yaml"
 SEEDED_DIR = ROOT / "tests" / "eval" / "seeded_bad_drafts"
+
+
+class ConfigIncomplete(RuntimeError):
+    """Run config has a missing prompt or KB hash; the suite must not start."""
+
+
+def check_config(config: RunConfig) -> None:
+    bad = [k for k in ("prompt_sha256", "kb_sha256") if getattr(config, k) == "missing"]
+    if bad:
+        raise ConfigIncomplete(f"run config hash missing: {', '.join(bad)}")
 
 
 def load_cases(cases_dir: Path) -> list[dict]:
@@ -97,6 +107,7 @@ def run_suite(cases_dir: Path, config: RunConfig, client, runs: int = 3, limit: 
               out_root: Path = Path("runs"), *, root: Path = ROOT,
               registry_path: Path = DEFAULT_REGISTRY_PATH, prompt_path: Path = DEFAULT_PROMPT_PATH,
               sleep: Callable[[float], None] = time.sleep) -> Path:
+    check_config(config)  # before any client call or file write
     all_cases = load_cases(cases_dir)
     by_id = {c["id"]: c for c in all_cases}
     cases = all_cases[:limit] if limit else all_cases
@@ -121,10 +132,15 @@ def run_suite(cases_dir: Path, config: RunConfig, client, runs: int = 3, limit: 
                                    registry_path=registry_path, prompt_path=prompt_path, sleep=sleep)
             except PromptNotRegistered:
                 raise
-            except Exception:  # noqa: BLE001 - an errored run is counted, never dropped
+            except Exception as e:  # noqa: BLE001 - an errored run is counted, never dropped
                 result = AgentRunResult(final=None, status="error")
+                err = {"type": type(e).__name__, "message": mask_text(str(e), tokenise(record)[1])}
+            else:
+                err = None
             row = evaluate_run(case, result, out_dir, record, base_exp, rules)
             row["run"] = i
+            if err:
+                row["error"] = err
             rows.append(row)
 
     with (run_dir / "results.jsonl").open("w", encoding="utf-8") as f:

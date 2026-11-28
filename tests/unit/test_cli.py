@@ -114,3 +114,13 @@ def test_run_single_run_id_including_hitl(tmp_path, monkeypatch):
     assert {l["event"] for l in lines} >= {"run_start", "hitl_edit", "hitl_decision"}
     assert len({l["run_id"] for l in lines}) == 1
     assert "9876543210987" not in traj.read_text()
+
+
+def test_eval_refuses_missing_kb_hash(monkeypatch):
+    real = cli.load_run_config
+    monkeypatch.setattr(cli, "load_run_config",
+                        lambda p: real(p).model_copy(update={"kb_sha256": "missing"}))
+    called = []
+    monkeypatch.setattr(cli, "make_client", lambda: called.append(1))
+    r = runner.invoke(cli.app, ["eval"])
+    assert r.exit_code == 2 and called == [] and "missing" in r.output

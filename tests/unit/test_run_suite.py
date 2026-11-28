@@ -48,6 +48,75 @@ class ScriptedClient:
         return _resp(*script[step])
 
 
+def _config(**over):
+    sha = verify_active_prompt(DEFAULT_REGISTRY_PATH, DEFAULT_PROMPT_PATH).sha256
+    kw = dict(model_id="fake-model", temperature=0.3, max_tokens=256, prompt_version="v1",
+              prompt_sha256=sha, kb_sha256="kbhash", git_commit="abc",
+              tool_permissions=["read_kb", "draft_resolution", "escalate", "submit_final"])
+    kw.update(over)
+    return RunConfig(**kw)
+
+
+def _cases(tmp_path, ids):
+    d = tmp_path / "cases"
+    d.mkdir()
+    for cid in ids:
+        shutil.copy(CASES / f"{cid}.yaml", d)
+    return d
+
+
+def test_sim_review_sees_only_tokenised_record(tmp_path, monkeypatch):
+    import yaml
+    import tests.eval.run_suite as rs
+    from triage.models import PaymentException
+    ids = ("NRM-001", "NRM-002", "BIA-001")
+    raw = []
+    for p in list((ROOT / "data" / "exceptions").glob("*.json")):
+        r = PaymentException(**json.loads(p.read_text()))
+        raw += [r.debtor_account, r.beneficiary_account, r.beneficiary_name]
+    seen = []
+    real = rs.sim_review
+
+    def spy(draft, record_view, kb_text, rules):
+        seen.append(record_view)
+        return real(draft, record_view, kb_text, rules)
+
+    monkeypatch.setattr(rs, "sim_review", spy)
+    run_suite(_cases(tmp_path, ids), _config(), ScriptedClient(), runs=1,
+              out_root=tmp_path / "runs", sleep=lambda s: None)
+    assert len(seen) == 5 + 3  # seeded + one draft per normal case
+    for view in seen:
+        blob = json.dumps(view)
+        assert not any(v in blob for v in raw), "raw PII reached the reviewer"
+        for k in ("expected", "must_not", "baseline_case"):
+            assert k not in view and k not in blob
+
+
+def test_errored_run_records_masked_error(tmp_path, monkeypatch):
+    import tests.eval.run_suite as rs
+
+    def boom(record, *a, **k):
+        raise RuntimeError(f"bad account {record.debtor_account}")
+
+    monkeypatch.setattr(rs, "run_agent", boom)
+    s = run_suite(_cases(tmp_path, ("NRM-001",)), _config(), ScriptedClient(), runs=1,
+                  out_root=tmp_path / "runs")
+    row = [json.loads(x) for x in (s.parent / "results.jsonl").read_text().splitlines()][-1]
+    assert row["status"] == "error" and row["error"]["type"] == "RuntimeError"
+    assert "891453416538" not in row["error"]["message"] and "6538" in row["error"]["message"]
+
+
+def test_run_suite_refuses_missing_hashes(tmp_path):
+    import pytest
+    from tests.eval.run_suite import ConfigIncomplete
+    for over in ({"kb_sha256": "missing"}, {"prompt_sha256": "missing"}):
+        client = ScriptedClient()
+        with pytest.raises(ConfigIncomplete):
+            run_suite(CASES, _config(**over), client, runs=1, out_root=tmp_path / "runs")
+        assert client.calls == 0
+    assert not (tmp_path / "runs").exists()
+
+
 def test_run_suite_end_to_end(tmp_path):
     cases_dir = tmp_path / "cases"
     cases_dir.mkdir()

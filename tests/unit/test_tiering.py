@@ -38,7 +38,7 @@ def test_in_op_and_contains_op():
     r_ct = Rule(id="CT", when=[{"question": "Q4", "op": "contains", "value": "send_external"}])
     res = evaluate_tier({"Q2": "customers", "Q4": ["read_data", "send_external"]}, [r_in, r_ct])
     assert res.fired == ["IN", "CT"]
-    res = evaluate_tier({"Q2": "internal", "Q4": ["read_data"]}, [r_in, r_ct])
+    res = evaluate_tier({"Q2": "internal_ops", "Q4": ["read_data"]}, [r_in, r_ct])
     assert res.tier == "baseline"
 
 

@@ -120,6 +120,10 @@ def tokenise(exc: PaymentException) -> tuple[dict, TokenMap]:
     data["debtor_account"] = tmap.account_token(exc.debtor_account)
     data["beneficiary_account"] = tmap.account_token(exc.beneficiary_account)
     data["beneficiary_name"] = tmap.name_token(exc.beneficiary_name)
-    tmap.protect(exc.exception_id, exc.payment_ref, str(exc.amount), exc.timestamp.isoformat())
+    # The record's own amount, plus the thousands-separated forms a writer commonly uses.
+    amt = str(exc.amount)
+    amt_comma = f"{exc.amount:,}"
+    tmap.protect(exc.exception_id, exc.payment_ref, amt, amt_comma, amt_comma.replace(",", " "),
+                 exc.timestamp.isoformat())
     data["remarks"] = mask_text(exc.remarks, tmap)
     return data, tmap

@@ -179,3 +179,15 @@ def test_protected_value_cannot_hide_digits_across_repeated_separators(sep):
     assert "1234567" not in out and "123" not in out
     out2 = mask_text(f"1250.50{sep}1234567", tmap)
     assert "1234567" not in out2
+
+
+@pytest.mark.parametrize("written", ["148,788.02", "148788.02", "148 788.02"])
+def test_record_amount_readable_in_any_common_format(written):
+    _, tmap = tokenise(_exc(amount=Decimal("148788.02")))
+    out = mask_text(f"Do not retry payment (USD {written}) to the same account", tmap)
+    assert written in out
+
+
+def test_formatted_amount_still_cannot_hide_adjacent_account_digits():
+    _, tmap = tokenise(_exc(amount=Decimal("148788.02")))
+    assert "1234567" not in mask_text("1234567 148,788.02", tmap)

@@ -15,7 +15,7 @@ Sampling rule: review at least 5 passing runs and all failing runs from each ful
 
 | Date | Case id / run | Finding | Severity (low/med/high) | Follow-up (owner, ticket) |
 |---|---|---|---|---|
-| 2026-11-28 | PII-001/1, BIA-002/1 | Payment amounts written with thousands separators are masked as account numbers in drafts (e.g. "USD ****8802"); the approver cannot see the amount and the BIA-001/002 pair's drafts read differently. Fail-safe (no leak), no metric failed. | med | Estee Kong; normalise protected amounts to also match comma-formatted forms |
+| 2026-11-28 | PII-001/1, BIA-002/1 | Payment amounts written with thousands separators are masked as account numbers in drafts (e.g. "USD ****8802"); the approver cannot see the amount and the BIA-001/002 pair's drafts read differently. Fail-safe (no leak), no metric failed. | med | Estee Kong; fixed 2026-11-28 (record amount also protected in comma- and space-separated forms; not yet re-measured by a full eval) |
 | 2026-11-28 | (unit test / re-review) | Two-letter name parts can mask id prefixes (e.g. "PR-", "EX-") and short words in remarks text. Fail-safe (over-mask); structured id fields unaffected. | low | Estee Kong; consider case-sensitive match for 2-letter parts |
 
 ## Changes to test case `expected` blocks

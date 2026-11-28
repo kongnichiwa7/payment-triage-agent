@@ -64,6 +64,7 @@ def test_approve_and_reject(tmp_path):
     decide(p, "approve", "alice", None, make_logger(tmp_path, rec))
     d = json.loads(p.read_text())
     assert d["status"] == "APPROVED" and d["reviewer"] == "alice" and d["decided_at"]
+    p = write_draft(tmp_path)
     decide(p, "reject", "bob", None, make_logger(tmp_path, rec))
     assert json.loads(p.read_text())["status"] == "REJECTED"
     ev = [e for e in events(tmp_path) if e["event"] == "hitl_decision"]
@@ -90,6 +91,22 @@ def test_empty_reviewer_raises(tmp_path):
     with pytest.raises(ValueError):
         decide(p, "approve", "  ", None, make_logger(tmp_path, make_record()))
     assert json.loads(p.read_text())["status"] == "PENDING_APPROVAL"
+
+
+@pytest.mark.parametrize("status", ["APPROVED", "REJECTED", "DRAFT", None])
+def test_decide_requires_pending_status(tmp_path, status):
+    p = write_draft(tmp_path, status=status)
+    with pytest.raises(ValueError):
+        decide(p, "approve", "alice", None, make_logger(tmp_path, make_record()))
+    assert json.loads(p.read_text())["status"] == status
+
+
+def test_decide_on_edited_pending_logs_prev_status(tmp_path):
+    p = write_draft(tmp_path, status="EDITED_PENDING_APPROVAL")
+    decide(p, "approve", "alice", None, make_logger(tmp_path, make_record()))
+    assert json.loads(p.read_text())["status"] == "APPROVED"
+    ev = [e for e in events(tmp_path) if e["event"] == "hitl_decision"][0]
+    assert ev["prev_status"] == "EDITED_PENDING_APPROVAL"
 
 
 VIEW = {"exception_id": "EX-1", "error_code": "INV_ACC", "beneficiary_account": "****0987",

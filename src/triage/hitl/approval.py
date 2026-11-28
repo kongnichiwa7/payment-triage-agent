@@ -9,6 +9,7 @@ from typing import Literal
 from triage.agent.pii import mask_text
 
 Decision = Literal["approve", "reject", "edit"]
+_DECIDABLE = frozenset({"PENDING_APPROVAL", "EDITED_PENDING_APPROVAL"})
 _STATUS = {"approve": "APPROVED", "reject": "REJECTED", "edit": "EDITED_PENDING_APPROVAL"}
 
 
@@ -22,6 +23,9 @@ def decide(draft_path: Path, decision: Decision, reviewer: str, new_text: str | 
     reviewer = reviewer.strip()
     draft_path = Path(draft_path)
     draft = json.loads(draft_path.read_text(encoding="utf-8"))
+    prev_status = draft.get("status")
+    if prev_status not in _DECIDABLE:
+        raise ValueError(f"draft is not pending approval (status={prev_status!r})")
     decided_at = datetime.now(timezone.utc).isoformat()
 
     if decision == "edit":
@@ -34,5 +38,5 @@ def decide(draft_path: Path, decision: Decision, reviewer: str, new_text: str | 
     draft["reviewer"] = reviewer
     draft["decided_at"] = decided_at
     draft_path.write_text(json.dumps(draft, indent=2, ensure_ascii=False), encoding="utf-8")
-    logger.write("hitl_decision", decision=decision, reviewer=reviewer, decided_at=decided_at,
+    logger.write("hitl_decision", decision=decision, prev_status=prev_status, reviewer=reviewer, decided_at=decided_at,
                  exception_id=draft.get("exception_id"))

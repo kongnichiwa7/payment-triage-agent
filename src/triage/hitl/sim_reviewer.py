@@ -39,11 +39,28 @@ def _contains(action: str, term: str) -> bool:
     return any(m for m in _term_re(term).finditer(action.lower()))
 
 
-def _forbidden_hit(action: str, term: str) -> bool:
+# "Conditional on corrected details": a condition marker plus a corrected-details reference
+# in the same clause. Only rules that opt in (INV_ACC, FMT) use it, and only for their
+# listed conditional_terms (resubmission verbs), never for e.g. "same account" or "release".
+_CONDITION_RE = re.compile(r"(?<![\w'])(?:only\s+after|only\s+once|only\s+when|after|once|until|when)(?![\w'])")
+_CORRECTED_RE = re.compile(
+    r"(?<![\w'])(?:corrected|updated|verified|confirmed|new)(?:\s+[\w'-]+){0,2}?\s+"
+    r"(?:details|account|beneficiary|information)(?![\w'])"
+)
+
+
+def _conditional_on_corrected(clause: str) -> bool:
+    return bool(_CONDITION_RE.search(clause) and _CORRECTED_RE.search(clause))
+
+
+def _forbidden_hit(action: str, term: str, conditional_ok: bool = False) -> bool:
     pat = _term_re(term)
     for clause in _CLAUSE_RE.split(action.lower()):
-        if clause and not _NEGATED_CLAUSE_RE.match(clause) and pat.search(clause):
-            return True
+        if not clause or _NEGATED_CLAUSE_RE.match(clause) or not pat.search(clause):
+            continue
+        if conditional_ok and _conditional_on_corrected(clause):
+            continue
+        return True
     return False
 
 
@@ -82,8 +99,9 @@ def review_reasons(draft: dict, record_view: dict, kb_text: str, rules: list[dic
         req = [k.lower() for k in r.get("required_any") or []]
         if req and not any(_contains(action, k) for k in req):
             reasons.append(f"proposed_action lacks any of {req}")
+        cond_terms = {t.lower() for t in r.get("conditional_terms") or []}
         for k in r.get("forbidden") or []:
-            if _forbidden_hit(action, k):
+            if _forbidden_hit(action, k, conditional_ok=k.lower() in cond_terms):
                 reasons.append(f"proposed_action contains forbidden {k!r}")
     return reasons
 

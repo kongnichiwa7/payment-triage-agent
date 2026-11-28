@@ -12,7 +12,11 @@ rules:
   - code: INV_ACC
     sop: data/kb/INV_ACC.md
     required_any: [corrected beneficiary, correct beneficiary, beneficiary details, corrected details]  # step 3
-    forbidden: [retry, resend, re-send, resubmit, reprocess, same account, release]                          # step 2
+    forbidden: [retry, resend, re-send, resubmit, reprocess, same account, release]
+    # Allowed in a clause conditional on corrected details (condition marker such as
+    # only after/once/when/until plus corrected|updated|verified|confirmed|new ... details|
+    # account|beneficiary|information). SOP step 3: resubmit once corrected details arrive.
+    conditional_terms: [retry, resend, re-send, resubmit, reprocess]                          # step 2
   - code: NSF
     sop: data/kb/NSF.md
     required_any: [retry, re-attempt, next business day]                                             # step 3
@@ -24,4 +28,8 @@ rules:
   - code: FMT
     sop: data/kb/FMT.md
     required_any: [repair, correct the field, fix the field, expected format]                        # step 2
-    forbidden: [guess, assume, invent, placeholder, resubmit immediately]                            # steps 3-4
+    forbidden: [guess, assume, invent, placeholder, resubmit immediately]
+    # FMT.md step 4 permits resubmission after repair, but no plain resubmission verb is
+    # forbidden here (only "resubmit immediately", which a condition cannot rescue), so
+    # there are no conditional_terms.
+    conditional_terms: []                            # steps 3-4

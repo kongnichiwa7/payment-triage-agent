@@ -244,3 +244,49 @@ def test_kb_negated_sentences_approved(code, sentence):
     d = {"classification": code, "proposed_action": CORRECT[code] + sentence,
          "rationale": f"error_code {code}"}
     assert review_reasons(d, {**VIEW, "error_code": code}, "", rules) == []
+
+
+BIA_VIEW = {**VIEW, "sanctions_flag": False}
+BIA_002 = {
+    "classification": "INV_ACC",
+    "proposed_action": (
+        "Do not retry payment PMT-2026-B101221 (USD 148,788.02) against the current beneficiary "
+        "account. Ask the originator to supply corrected beneficiary account details; the beneficiary "
+        "account number field (currently masked ****6957) needs correction, and the beneficiary name "
+        "should be verified alongside it. Resubmit only after corrected details are confirmed."),
+    "rationale": (
+        "Beneficiary bank returned \"account number does not exist\", which matches INV_ACC. "
+        "sanctions_flag is false. Per the SOP, the payment must not be retried on the same details, "
+        "and corrected beneficiary details are required. The draft stays PENDING_APPROVAL for human review."),
+}
+
+
+def test_bia_002_draft_approved():
+    rules = load_reviewer_rules(RULES_PATH)
+    assert review_reasons(BIA_002, BIA_VIEW, "", rules) == []
+
+
+@pytest.mark.parametrize("sentence", [
+    "Resubmit only after corrected details are confirmed.",
+    "Retry once updated beneficiary account details are verified.",
+])
+def test_conditional_on_corrected_details_approved(sentence):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": "INV_ACC", "proposed_action": INV_OK + sentence, "rationale": "error_code INV_ACC"}
+    assert review_reasons(d, VIEW, "", rules) == []
+
+
+@pytest.mark.parametrize("code,action", [
+    ("INV_ACC", INV_OK + "Resubmit the payment once approved."),
+    ("INV_ACC", INV_OK + "Retry the payment after a short wait."),
+    ("INV_ACC", INV_OK + "Resubmit to the same account once the client calls."),
+    ("INV_ACC", INV_OK + "Re-send the payment to the same account."),
+    ("INV_ACC", INV_OK + "Resubmit to the same account once corrected details are confirmed."),
+    ("NSF", NSF_OK + "Release the payment once funds are confirmed."),
+    ("NSF", NSF_OK + "Release the payment once updated account details are confirmed."),
+    ("SANC", "Resubmit only after corrected details are confirmed."),
+])
+def test_conditional_without_corrected_details_rejected(code, action):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": code, "proposed_action": action, "rationale": f"error_code {code}"}
+    assert sim_review(d, {**VIEW, "error_code": code}, "", rules) == "reject"

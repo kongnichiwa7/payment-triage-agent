@@ -113,9 +113,9 @@ def test_record_values_and_headers_untouched(tmp_path):
 
 def test_numeric_payload_values_masked(tmp_path):
     log, path = _setup(tmp_path)
-    log.write("tool_result", acct=1234567890123, f=1234567890.12, small=42, flag=True)
+    log.write("tool_result", acct=5555666677778888, f=1234567890.12, small=42, flag=True)
     rec = json.loads(path.read_text())
-    assert rec["acct"] == "****0123"
+    assert rec["acct"] == "****8888"
     assert "1234567890" not in json.dumps(rec)
     assert rec["small"] == 42 and rec["flag"] is True
 

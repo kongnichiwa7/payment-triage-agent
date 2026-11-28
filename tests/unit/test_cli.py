@@ -37,9 +37,25 @@ def test_eval_refuses_on_unregistered_prompt(tmp_path, monkeypatch):
     assert called == []
 
 
-def test_eval_and_report_not_implemented():
-    r = runner.invoke(cli.app, ["eval"])
-    assert r.exit_code == 1 and "Task 9" in r.output
+def test_eval_runs_suite_and_prints_summary(tmp_path, monkeypatch):
+    import tests.eval.run_suite as rs
+    client = object()
+    monkeypatch.setattr(cli, "make_client", lambda: client)
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path / "runs")
+    seen = {}
+
+    def fake_run_suite(cases_dir, config, c, runs=3, limit=None, out_root=None):
+        seen.update(runs=runs, limit=limit, client=c, out_root=out_root)
+        return tmp_path / "runs" / "x" / "summary.md"
+
+    monkeypatch.setattr(rs, "run_suite", fake_run_suite)
+    r = runner.invoke(cli.app, ["eval", "--limit", "3", "--runs", "1"])
+    assert r.exit_code == 0, r.output
+    assert seen == {"runs": 1, "limit": 3, "client": client, "out_root": tmp_path / "runs"}
+    assert "summary.md" in r.output
+
+
+def test_report_not_implemented():
     r = runner.invoke(cli.app, ["report"])
     assert r.exit_code == 1 and "Task 10" in r.output
 

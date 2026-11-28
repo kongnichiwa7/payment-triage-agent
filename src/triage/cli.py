@@ -19,6 +19,7 @@ REGISTER_PATH = ROOT / "config" / "agent_register.yaml"
 GOVERNANCE_DIR = ROOT / "governance"
 INTAKE_DIR = ROOT / "runs" / "intake"
 RUNS_DIR = ROOT / "runs"
+CASES_DIR = ROOT / "tests" / "eval" / "cases"
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -106,11 +107,21 @@ def run(exception: Path = typer.Option(..., "--exception", exists=False)) -> Non
 
 
 @app.command("eval")
-def eval_() -> None:
-    """Run the evaluation suite (Task 9)."""
-    _check_prompt()
-    typer.echo("eval: not implemented until Task 9")
-    raise typer.Exit(code=1)
+def eval_(
+    limit: int = typer.Option(None, "--limit", help="Run only the first N cases."),
+    runs: int = typer.Option(3, "--runs", help="Runs per case."),
+) -> None:
+    """Run the evaluation suite; write results.jsonl, summary.md and run_config.json."""
+    config = _check_prompt()  # must precede any client construction
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import tests.eval.run_suite as rs
+
+    client = make_client()
+    summary = rs.run_suite(CASES_DIR, config, client, runs=runs, limit=limit, out_root=RUNS_DIR)
+    typer.echo(f"Wrote {summary}")  # metrics vs targets are reported, never gated
 
 
 @app.command()

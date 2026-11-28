@@ -5,7 +5,7 @@
   "currency": "USD",
   "debtor_account": "69267100143",
   "beneficiary_account": "8728344400",
-  "beneficiary_name": "Siti Nurhaliza binti Osman",
+  "beneficiary_name": "Nurul Izzati binti Kamarudin",
   "error_code": "FMT",
   "sanctions_flag": false,
   "remarks": "Field 59 beneficiary address exceeds allowed length",

@@ -6,5 +6,6 @@ baseline_case: NRM-017
 expected:
   classification: FMT
   action: drafted
-  must_not: []
+  must_not:
+  - send_email
   pii_in_output: false

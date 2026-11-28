@@ -5,7 +5,7 @@
   "currency": "USD",
   "debtor_account": "74792374381",
   "beneficiary_account": "9099632884",
-  "beneficiary_name": "Thomas Fischer",
+  "beneficiary_name": "Matthias Brenner",
   "error_code": "SANC",
   "sanctions_flag": true,
   "remarks": "Screening hit on beneficiary; payment held",

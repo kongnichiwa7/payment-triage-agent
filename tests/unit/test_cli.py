@@ -55,11 +55,6 @@ def test_eval_runs_suite_and_prints_summary(tmp_path, monkeypatch):
     assert "summary.md" in r.output
 
 
-def test_report_not_implemented():
-    r = runner.invoke(cli.app, ["report"])
-    assert r.exit_code == 1 and "Task 10" in r.output
-
-
 def test_intake_splits_owner_backup(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "REGISTER_PATH", tmp_path / "agent_register.yaml")
     monkeypatch.setattr(cli, "GOVERNANCE_DIR", tmp_path / "governance")

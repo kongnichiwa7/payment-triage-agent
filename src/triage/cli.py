@@ -129,11 +129,27 @@ def eval_(
     typer.echo(f"Wrote {summary}")  # metrics vs targets are reported, never gated
 
 
+def newest_results_dir(runs_dir: Path) -> Path | None:
+    dirs = sorted(d for d in Path(runs_dir).glob("*") if d.is_dir() and (d / "metrics.json").is_file())
+    return dirs[-1] if dirs else None  # timestamp names sort chronologically
+
+
 @app.command()
-def report() -> None:
-    """Build the evaluation report (Task 10)."""
-    typer.echo("report: not implemented until Task 10")
-    raise typer.Exit(code=1)
+def report(results_dir: Path = typer.Option(None, "--results-dir",
+                                            help="Eval results directory; default newest runs/<timestamp>.")) -> None:
+    """Fill eval results into test_report.md, the approval paper and README; set register under_review."""
+    from triage.report import NoResults, build_report
+
+    target = results_dir or (newest_results_dir(RUNS_DIR) if Path(RUNS_DIR).is_dir() else None)
+    if target is None:
+        typer.echo("ERROR: no eval results found; run `triage eval` first.", err=True)
+        raise typer.Exit(code=2)
+    try:
+        build_report(Path(target))
+    except NoResults as e:
+        typer.echo(f"ERROR: {e}", err=True)
+        raise typer.Exit(code=2)
+    typer.echo(f"Report built from {target}")
 
 
 if __name__ == "__main__":

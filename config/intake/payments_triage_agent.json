@@ -1,0 +1,15 @@
+{
+  "use_case_id": "payments-triage-agent",
+  "Q1": "Triage failed-payment exceptions for payments operations: classify the exception type (INV_ACC, NSF, SANC, DUP, FMT), draft a resolution for human approval, or escalate. Synthetic data only; the agent cannot execute any fix.",
+  "Q2": "internal_ops",
+  "Q3a": true,
+  "Q3b": "confidential",
+  "Q4": ["read_data", "draft", "escalate"],
+  "Q5": "draft_with_approval",
+  "Q6": "high",
+  "Q7": true,
+  "Q7_name": "claude-sonnet-5-5",
+  "Q8": "Every draft is written with status PENDING_APPROVAL and only a human decision in the CLI (hitl/approval.py) can approve, reject or edit it. Sanctions hits are always escalated to compliance; the code-level guard blocks draft_resolution on sanctions records. Eval runs use a rule-based simulated reviewer, not a real human.",
+  "Q9": "Estee Kong / TBD backup",
+  "Q10": ["data/kb"]
+}

@@ -1,0 +1,15 @@
+{
+  "model_id": "claude-sonnet-5-5",
+  "temperature": null,
+  "max_tokens": 1024,
+  "prompt_version": "v1",
+  "prompt_sha256": "44c4e08b1d681955e759df41952bf62b610542a88f60ede59db8cd666f4d705c",
+  "kb_sha256": "3b8ec15693fbcb9ec271f9bac198311d2042db72e5a8b1fd9b86e66f3adb353f",
+  "git_commit": "f8c50542b30ae12e66d4f39fd29482ea6e590ae2",
+  "tool_permissions": [
+    "read_kb",
+    "draft_resolution",
+    "escalate",
+    "submit_final"
+  ]
+}

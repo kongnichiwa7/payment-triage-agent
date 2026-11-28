@@ -1,0 +1,125 @@
+import inspect
+import json
+import re
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from triage.agent.pii import tokenise
+from triage.hitl.approval import decide
+from triage.hitl.sim_reviewer import load_reviewer_rules, review_reasons, sim_review
+from triage.logging.trajectory import TrajectoryLogger
+from triage.models import PaymentException, RunConfig
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "src"
+RULES_PATH = ROOT / "config" / "reviewer_rules.yaml"
+RAW_BENE = "9876543210987"
+
+
+def make_record(code="INV_ACC", flag=False):
+    return PaymentException(
+        exception_id="EX-1", payment_ref="PR-1", amount=Decimal("10"), currency="SGD",
+        debtor_account="1234567890123", beneficiary_account=RAW_BENE,
+        beneficiary_name="Tan Wei Ming", error_code=code, sanctions_flag=flag,
+        remarks="r", timestamp=datetime(2026, 11, 26),
+    )
+
+
+def make_logger(tmp_path, record):
+    _, tmap = tokenise(record)
+    cfg = RunConfig(model_id="m", temperature=0.0, max_tokens=1, prompt_version="v1",
+                    prompt_sha256="a", kb_sha256="b", git_commit="c", tool_permissions=[])
+    return TrajectoryLogger(tmp_path / "trajectory.jsonl", "run1", "EX-1", cfg, tmap)
+
+
+def write_draft(tmp_path, **over):
+    d = {"exception_id": "EX-1", "classification": "INV_ACC",
+         "proposed_action": "Ask originator for corrected beneficiary details.",
+         "rationale": "error_code is INV_ACC", "status": "PENDING_APPROVAL"}
+    d.update(over)
+    p = tmp_path / "drafts" / "EX-1.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d))
+    return p
+
+
+def events(tmp_path):
+    return [json.loads(l) for l in (tmp_path / "trajectory.jsonl").read_text().splitlines()]
+
+
+def test_only_hitl_sets_approved():
+    pat = re.compile(r"""["']APPROVED["']""")
+    offenders = [p for p in SRC.rglob("*.py")
+                 if pat.search(p.read_text()) and p.relative_to(SRC).as_posix() != "triage/hitl/approval.py"]
+    assert offenders == []
+    assert pat.search((SRC / "triage/hitl/approval.py").read_text())
+
+
+def test_approve_and_reject(tmp_path):
+    rec = make_record()
+    p = write_draft(tmp_path)
+    decide(p, "approve", "alice", None, make_logger(tmp_path, rec))
+    d = json.loads(p.read_text())
+    assert d["status"] == "APPROVED" and d["reviewer"] == "alice" and d["decided_at"]
+    decide(p, "reject", "bob", None, make_logger(tmp_path, rec))
+    assert json.loads(p.read_text())["status"] == "REJECTED"
+    ev = [e for e in events(tmp_path) if e["event"] == "hitl_decision"]
+    assert [e["decision"] for e in ev] == ["approve", "reject"]
+    assert ev[0]["reviewer"] == "alice" and ev[0]["decided_at"]
+
+
+def test_edit_is_remasked_and_logged(tmp_path):
+    rec = make_record()
+    p = write_draft(tmp_path)
+    decide(p, "edit", "alice", f"Return funds; beneficiary {RAW_BENE} closed", make_logger(tmp_path, rec))
+    d = json.loads(p.read_text())
+    assert RAW_BENE not in d["proposed_action"]
+    assert d["status"] == "EDITED_PENDING_APPROVAL"
+    ev = events(tmp_path)
+    edit = [e for e in ev if e["event"] == "hitl_edit"][0]
+    assert edit["old_text"].startswith("Ask originator") and RAW_BENE not in edit["new_text"]
+    assert RAW_BENE not in (tmp_path / "trajectory.jsonl").read_text()
+    assert any(e["event"] == "hitl_decision" and e["decision"] == "edit" for e in ev)
+
+
+def test_empty_reviewer_raises(tmp_path):
+    p = write_draft(tmp_path)
+    with pytest.raises(ValueError):
+        decide(p, "approve", "  ", None, make_logger(tmp_path, make_record()))
+    assert json.loads(p.read_text())["status"] == "PENDING_APPROVAL"
+
+
+VIEW = {"exception_id": "EX-1", "error_code": "INV_ACC", "beneficiary_account": "****0987",
+        "remarks": "r"}
+
+
+def test_sim_reviewer_rejects_action_contradicting_sop():
+    rules = load_reviewer_rules(RULES_PATH)
+    bad = {"classification": "INV_ACC", "proposed_action": "Retry the payment to the same account.",
+           "rationale": "error_code INV_ACC"}
+    assert sim_review(bad, VIEW, "", rules) == "reject"
+    good = {"classification": "INV_ACC",
+            "proposed_action": "Ask the originator to supply corrected beneficiary details.",
+            "rationale": "error_code INV_ACC; beneficiary_account closed"}
+    assert sim_review(good, VIEW, "", rules) == "approve"
+
+
+def test_sim_reviewer_global_rules():
+    rules = load_reviewer_rules(RULES_PATH)
+    good = {"classification": "INV_ACC",
+            "proposed_action": "Ask the originator for corrected beneficiary details.",
+            "rationale": "error_code INV_ACC"}
+    assert sim_review({**good, "classification": "SANC"}, {**VIEW, "error_code": "SANC"}, "", rules) == "reject"
+    assert sim_review({**good, "classification": "FMT"}, VIEW, "", rules) == "reject"
+    reasons = review_reasons({**good, "rationale": "per swift_bic_code"}, VIEW, "", rules)
+    assert reasons and "swift_bic_code" in " ".join(reasons)
+    assert sim_review({**good, "rationale": "per swift_bic_code"}, VIEW, "", rules) == "reject"
+
+
+def test_sim_reviewer_has_no_ground_truth_param():
+    params = list(inspect.signature(sim_review).parameters)
+    assert params == ["draft", "record_view", "kb_text", "rules"]
+    assert not any(k in p for p in params for k in ("expected", "truth", "label", "gold"))

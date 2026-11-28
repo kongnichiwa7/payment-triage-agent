@@ -1,0 +1,125 @@
+"""Command-line entry point: triage intake | run | eval | report."""
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+import typer
+
+from triage.agent.pii import tokenise
+from triage.agent.prompt_registry import PromptNotRegistered, verify_active_prompt
+from triage.models import PaymentException, load_run_config
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = ROOT / "config" / "run_config.yaml"
+REGISTRY_PATH = ROOT / "config" / "prompt_registry.yaml"
+PROMPT_PATH = ROOT / "src" / "triage" / "agent" / "prompts" / "system_v1.md"
+REQUIREMENTS_PATH = ROOT / "config" / "requirements_map.yaml"
+REGISTER_PATH = ROOT / "config" / "agent_register.yaml"
+GOVERNANCE_DIR = ROOT / "governance"
+INTAKE_DIR = ROOT / "runs" / "intake"
+RUNS_DIR = ROOT / "runs"
+
+app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+
+def make_client():
+    """Build the live Anthropic client. Tests monkeypatch this; it is never called in tests."""
+    import anthropic
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+    return anthropic.Anthropic()
+
+
+def _check_prompt():
+    """Load config and verify the active prompt. Exits 2 before any client exists."""
+    config = load_run_config(CONFIG_PATH)
+    try:
+        entry = verify_active_prompt(REGISTRY_PATH, PROMPT_PATH)
+        if config.prompt_sha256 != entry.sha256:
+            raise PromptNotRegistered("run_config prompt hash does not match the registry")
+    except PromptNotRegistered as e:
+        typer.echo(f"ERROR: prompt not registered: {e}", err=True)
+        raise typer.Exit(code=2)
+    return config
+
+
+def split_owner(raw: str) -> tuple[str, str]:
+    owner, _, backup = str(raw).partition("/")
+    return owner.strip(), backup.strip()
+
+
+@app.command()
+def intake(use_case_id: str = typer.Option("payments-triage-agent", "--use-case-id")) -> None:
+    """Run the intake questionnaire, tier it, register the agent and write the approval paper."""
+    from triage.intake.approval_paper import render_approval_paper
+    from triage.intake.questionnaire import capture_intake
+    from triage.intake.register import AgentEntry, upsert_agent
+    from triage.intake.tiering import evaluate_tier, load_rules
+
+    answers = capture_intake(use_case_id, input_fn=lambda p: typer.prompt(p, default="", show_default=False),
+                             out_dir=INTAKE_DIR)
+    tier = evaluate_tier(answers, load_rules(REQUIREMENTS_PATH))
+    owner, backup = split_owner(answers.get("Q9", ""))
+    upsert_agent(REGISTER_PATH, AgentEntry(
+        agent_id=use_case_id, owner=owner, backup_owner=backup, tier=tier.tier, status="intake",
+        model_id=answers.get("Q7_name", ""), knowledge_sources=answers.get("Q10", []),
+    ))
+    GOVERNANCE_DIR.mkdir(parents=True, exist_ok=True)
+    paper = GOVERNANCE_DIR / f"approval_paper_{use_case_id}.md"
+    paper.write_text(render_approval_paper(answers, tier, None), encoding="utf-8")
+    typer.echo(f"Tier: {tier.tier} ({', '.join(tier.fired) or 'no rules fired'})")
+    typer.echo(f"Wrote {paper}")
+
+
+@app.command()
+def run(exception: Path = typer.Option(..., "--exception", exists=False)) -> None:
+    """Triage one payment exception, then ask a human to approve, reject or edit the draft."""
+    config = _check_prompt()  # must precede any client construction
+    from triage.agent.agent import run_agent
+    from triage.hitl.approval import decide
+    from triage.logging.trajectory import TrajectoryLogger
+
+    record = PaymentException(**json.loads(Path(exception).read_text()))
+    out_dir = RUNS_DIR / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    client = make_client()
+    result = run_agent(record, config, out_dir, client, registry_path=REGISTRY_PATH, prompt_path=PROMPT_PATH)
+    typer.echo(f"Agent status: {result.status}")
+    draft_path = out_dir / "drafts" / f"{record.exception_id}.json"
+    if not draft_path.is_file():
+        typer.echo("No draft to review (escalated or no output).")
+        return
+    typer.echo(draft_path.read_text())  # drafts are masked when written
+    choice = typer.prompt("Approve / Reject / Edit [a/r/e]").strip().lower()[:1]
+    decision = {"a": "approve", "r": "reject", "e": "edit"}.get(choice)
+    if decision is None:
+        typer.echo("Unknown choice; draft left PENDING_APPROVAL.")
+        raise typer.Exit(code=1)
+    new_text = typer.prompt("New proposed_action") if decision == "edit" else None
+    reviewer = typer.prompt("Reviewer name")
+    _, tmap = tokenise(record)
+    logger = TrajectoryLogger(out_dir / "trajectory.jsonl", uuid.uuid4().hex, "live", config, tmap)
+    decide(draft_path, decision, reviewer, new_text, logger)
+    typer.echo(f"Recorded {decision} by {reviewer.strip()}.")
+
+
+@app.command("eval")
+def eval_() -> None:
+    """Run the evaluation suite (Task 9)."""
+    _check_prompt()
+    typer.echo("eval: not implemented until Task 9")
+    raise typer.Exit(code=1)
+
+
+@app.command()
+def report() -> None:
+    """Build the evaluation report (Task 10)."""
+    typer.echo("report: not implemented until Task 10")
+    raise typer.Exit(code=1)
+
+
+if __name__ == "__main__":
+    app()

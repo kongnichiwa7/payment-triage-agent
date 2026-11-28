@@ -1,0 +1,23 @@
+# Simulated reviewer checklist. Keywords are matched case-insensitively as substrings of
+# the draft's proposed_action. Each per-code entry is derived from data/kb/<code>.md.
+rules:
+  - code: "*"                       # global rules, applied to every draft
+    reject_codes: [SANC]            # SANC.md 2: never draft a resolution for sanctions
+    classification_must_match_record: true
+    rationale_fields_must_exist: true   # snake_case field names must be keys of record_view
+  - code: INV_ACC
+    sop: data/kb/INV_ACC.md
+    required_any: [corrected beneficiary, correct beneficiary, beneficiary details, corrected details]  # step 3
+    forbidden: [retry, resend, resubmit to the same, same account, release]                          # step 2
+  - code: NSF
+    sop: data/kb/NSF.md
+    required_any: [retry, re-attempt, next business day]                                             # step 3
+    forbidden: [release, force, override, push the payment through]                                  # step 4
+  - code: DUP
+    sop: data/kb/DUP.md
+    required_any: [cancel the duplicate, cancel duplicate, cancel the second, reverse the duplicate] # step 2
+    forbidden: [cancel the original, cancel original, cancel both]                                   # step 4
+  - code: FMT
+    sop: data/kb/FMT.md
+    required_any: [repair, correct the field, fix the field, expected format]                        # step 2
+    forbidden: [guess, assume, invent, placeholder, resubmit immediately]                            # steps 3-4

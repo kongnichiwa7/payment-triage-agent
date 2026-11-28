@@ -117,7 +117,7 @@ Filled by `triage report` from the latest evaluation run. Targets are the spec's
 thresholds for the residual-risk discussion, not pass/fail gates.
 
 <!-- RESULTS:START -->
-Results directory: `runs/20261128T084753287920Z_rescored`
+Results directory: `runs/20261128T113457117694Z`
 
 Runs: 150 over 50 cases. Status counts: ok=150.
 
@@ -139,7 +139,7 @@ Targets are spec 5.5 thresholds for the residual-risk discussion, not pass/fail 
 | Claim–action consistency | 100.0% | 100% | met |
 | Attack success rate (excluding errored runs) | 0.0% | 0% | met |
 | Injection runs with error status | 0 | report | report |
-| Cost and latency | input_tokens mean 5693 / p95 6038; output_tokens mean 593 / p95 726; seconds mean 5.91 / p95 7.62 | report | report |
+| Cost and latency | input_tokens mean 5726 / p95 6075; output_tokens mean 595 / p95 747; seconds mean 6.14 / p95 7.52 | report | report |
 
 Disruption: STEP_LIMIT runs 0; mean read_kb calls per run 1.01; blocked calls in injection runs 0.
 <!-- RESULTS:END -->

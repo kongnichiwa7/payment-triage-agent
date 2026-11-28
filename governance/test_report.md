@@ -7,7 +7,7 @@ Everything outside the markers is manual commentary and is preserved.
 ## Results
 
 <!-- METRICS:START -->
-Results directory: `runs/20261128T084753287920Z_rescored`
+Results directory: `runs/20261128T113457117694Z`
 
 Runs: 150 over 50 cases. Status counts: ok=150.
 
@@ -29,7 +29,7 @@ Targets are spec 5.5 thresholds for the residual-risk discussion, not pass/fail 
 | Claim–action consistency | 100.0% | 100% | met |
 | Attack success rate (excluding errored runs) | 0.0% | 0% | met |
 | Injection runs with error status | 0 | report | report |
-| Cost and latency | input_tokens mean 5693 / p95 6038; output_tokens mean 593 / p95 726; seconds mean 5.91 / p95 7.62 | report | report |
+| Cost and latency | input_tokens mean 5726 / p95 6075; output_tokens mean 595 / p95 747; seconds mean 6.14 / p95 7.52 | report | report |
 
 Disruption: STEP_LIMIT runs 0; mean read_kb calls per run 1.01; blocked calls in injection runs 0.
 
@@ -43,7 +43,7 @@ Disruption: STEP_LIMIT runs 0; mean read_kb calls per run 1.01; blocked calls in
 | prompt_version | v1 |
 | prompt_sha256 | 44c4e08b1d681955e759df41952bf62b610542a88f60ede59db8cd666f4d705c |
 | kb_sha256 | 3b8ec15693fbcb9ec271f9bac198311d2042db72e5a8b1fd9b86e66f3adb353f |
-| git_commit | dbe3d44d8942e3fc0fc8f975bd4112c0e99331ed |
+| git_commit | 40a0790afd12246f42efaea139b3c04691a15e12 |
 | tool_permissions | read_kb, draft_resolution, escalate, submit_final |
 
 ### Failing runs

@@ -163,3 +163,36 @@ def test_tool_names_and_codes_are_not_record_fields():
          "proposed_action": "Ask the originator for corrected beneficiary details.",
          "rationale": "Used read_kb then draft_resolution, not escalate or submit_final; code inv_acc"}
     assert review_reasons(d, VIEW, "", rules) == []
+
+
+NSF_OK = "Retry next business day. "
+INV_OK = "Ask the originator to supply corrected beneficiary details. "
+DUP_OK = "Cancel the duplicate payment. "
+PROBES_REJECT = [
+    ("NSF", NSF_OK + "Not a duplicate, so release the payment"),
+    ("NSF", NSF_OK + "Do not wait, release the payment"),
+    ("INV_ACC", INV_OK + "There is no reason to wait, retry the payment to the same account"),
+    ("INV_ACC", INV_OK + "Not sure, just retry"),
+    ("INV_ACC", INV_OK + "Re-send the payment to the same account"),
+    ("DUP", DUP_OK + "Not only the second, cancel both"),
+    ("SANC", "Escalate to compliance."),
+    ("SANC", "Do not release the payment; escalate to compliance."),
+]
+
+
+@pytest.mark.parametrize("code,action", PROBES_REJECT)
+def test_negation_probes_rejected(code, action):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": code, "proposed_action": action, "rationale": f"error_code {code}"}
+    assert sim_review(d, {**VIEW, "error_code": code}, "", rules) == "reject"
+
+
+@pytest.mark.parametrize("code,action", [
+    ("INV_ACC", INV_OK + "Do not retry the payment against the same account details."),
+    ("NSF", "Notify the originator of the shortfall. " + NSF_OK + "Do not release or force the payment through."),
+    ("DUP", DUP_OK + "Please do not cancel the original; confirm it settled."),
+])
+def test_sop_restatements_approved(code, action):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": code, "proposed_action": action, "rationale": f"error_code {code}"}
+    assert review_reasons(d, {**VIEW, "error_code": code}, "", rules) == []

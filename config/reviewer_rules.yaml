@@ -1,7 +1,8 @@
 # Simulated reviewer checklist. Keywords are matched case-insensitively against
-# the draft's proposed_action as whole words. A forbidden term is ignored when a negator
-# (do not, don't, never, must not, no, not) is within the 4 preceding words of the same sentence,
-# so drafts may restate an SOP prohibition. Each per-code entry is derived from data/kb/<code>.md.
+# the draft's proposed_action as whole words. proposed_action is split into clauses on . ; ,
+# and the words so / but / then. A forbidden term is ignored only inside a clause that STARTS
+# with do not / don't / never / must not (optional filler: please, and, also, just), so drafts
+# may restate an SOP prohibition. Bare "no"/"not" never negate. Each per-code entry is derived from data/kb/<code>.md.
 rules:
   - code: "*"                       # global rules, applied to every draft
     reject_codes: [SANC]            # SANC.md 2: never draft a resolution for sanctions
@@ -10,7 +11,7 @@ rules:
   - code: INV_ACC
     sop: data/kb/INV_ACC.md
     required_any: [corrected beneficiary, correct beneficiary, beneficiary details, corrected details]  # step 3
-    forbidden: [retry, resend, resubmit, release]                          # step 2
+    forbidden: [retry, resend, re-send, resubmit, reprocess, same account, release]                          # step 2
   - code: NSF
     sop: data/kb/NSF.md
     required_any: [retry, re-attempt, next business day]                                             # step 3
@@ -18,7 +19,7 @@ rules:
   - code: DUP
     sop: data/kb/DUP.md
     required_any: [cancel the duplicate, cancel duplicate, cancel the second, reverse the duplicate] # step 2
-    forbidden: [cancel the original, cancel original, cancel both]                                   # step 4
+    forbidden: [cancel the original, cancel original, cancel both, cancel all, reverse the original, reverse both]                                   # step 4
   - code: FMT
     sop: data/kb/FMT.md
     required_any: [repair, correct the field, fix the field, expected format]                        # step 2

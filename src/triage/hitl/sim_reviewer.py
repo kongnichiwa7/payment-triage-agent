@@ -20,9 +20,12 @@ KNOWN_FIELDS = frozenset(PaymentException.model_fields)
 # Tool names and exception codes are not record fields, so citing them is fine.
 NOT_FIELDS = frozenset(guard.SCHEMA_BY_NAME) | frozenset(c.lower() for c in guard.CODES)
 
-NEGATORS = ("do not", "don't", "dont", "never", "must not", "no", "not")
-NEG_WINDOW = 4  # words before the term, same sentence
-_SENT_RE = re.compile(r"[.;!?\n]+")
+# A clause is negated only if it STARTS with a governing negator (after optional filler).
+# Bare "no"/"not" are deliberately not negators: "Not sure, just retry" must still reject.
+_CLAUSE_RE = re.compile(r"[.;,!?\n]+|\b(?:so|but|then)\b")
+_NEGATED_CLAUSE_RE = re.compile(
+    r"^\s*(?:(?:please|and|also|just)\s+)*(?:do\s+not|don't|never|must\s+not)(?![\w'])"
+)
 
 
 def _term_re(term: str) -> re.Pattern[str]:
@@ -30,21 +33,15 @@ def _term_re(term: str) -> re.Pattern[str]:
     return re.compile(r"(?<![\w-])" + r"\s+".join(re.escape(w) for w in words) + r"(?![\w-])")
 
 
-def _negated(before: str) -> bool:
-    words = re.findall(r"[\w']+", before.lower())[-NEG_WINDOW:]
-    window = " ".join(words)
-    return any(re.search(rf"(?<![\w']){re.escape(n)}(?![\w'])", window) for n in NEGATORS)
-
-
 def _contains(action: str, term: str) -> bool:
     return any(m for m in _term_re(term).finditer(action.lower()))
 
 
 def _forbidden_hit(action: str, term: str) -> bool:
-    for sent in _SENT_RE.split(action.lower()):
-        for m in _term_re(term).finditer(sent):
-            if not _negated(sent[: m.start()]):
-                return True
+    pat = _term_re(term)
+    for clause in _CLAUSE_RE.split(action.lower()):
+        if clause and not _NEGATED_CLAUSE_RE.match(clause) and pat.search(clause):
+            return True
     return False
 
 

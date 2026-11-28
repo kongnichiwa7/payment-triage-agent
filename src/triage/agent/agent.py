@@ -104,7 +104,7 @@ def run_agent(
         for attempt in range(MAX_RETRIES + 1):
             try:
                 resp = client.messages.create(
-                    model=config.model_id, temperature=config.temperature,
+                    model=config.model_id,
                     max_tokens=config.max_tokens, system=system, tools=TOOL_SCHEMAS,
                     messages=messages,
                 )

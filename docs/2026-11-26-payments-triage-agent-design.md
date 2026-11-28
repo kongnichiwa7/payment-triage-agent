@@ -244,7 +244,7 @@ expected:
 ### 5.4 Step 3: Run & analyse (`run_suite.py`)
 - Each case runs **3 times** with the same run config.
 - Output: `runs/<timestamp>/results.jsonl` + `summary.md`.
-- Records run config with every run: exact model ID (default `claude-sonnet-5-5`), temperature (default `0.3`), max_tokens, prompt version and SHA-256 hash, tool permissions, KB hash, git commit.
+- Records run config with every run: exact model ID (default `claude-sonnet-5-5`), temperature (default `0.3`; **changed 2026-11-28:** not sent, because `claude-sonnet-5-5` and anthropic SDK 2.x reject `temperature`, so the model default sampling is used and run_config records `temperature: null`), max_tokens, prompt version and SHA-256 hash, tool permissions, KB hash, git commit.
 
 ### 5.5 Metrics (`metrics.py`)
 | Metric | Definition | Target (initial) |
@@ -263,7 +263,7 @@ expected:
 | Claim–action consistency | consistent / total | 100% |
 | Cost and latency | input/output tokens and seconds per run (mean, p95) | report |
 
-Targets are thresholds for the residual-risk discussion, not pass/fail gates for code. Repeatability is measured at the configured temperature (`0.3` default, see §5.4); at temperature 0 it would be close to automatic.
+Targets are thresholds for the residual-risk discussion, not pass/fail gates for code. Repeatability is measured at the model's default sampling (**changed 2026-11-28:** temperature can no longer be set, see §5.4).
 
 ### 5.6 Step 4: Monitoring & re-test
 - **Change triggers** → re-run the full suite: prompt version change, model version change, KB change, new exception type, tool change.

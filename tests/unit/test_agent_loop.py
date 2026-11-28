@@ -79,7 +79,8 @@ def test_happy_path_ends_on_submit_final(tmp_path):
     assert r.usage.input_tokens == 20 and r.usage.output_tokens == 10
     assert len(client.calls) == 2
     k = client.calls[1]
-    assert k["model"] == "m" and k["temperature"] == 0.0 and k["max_tokens"] == 100
+    assert k["model"] == "m" and k["max_tokens"] == 100
+    assert "temperature" not in k and "top_p" not in k and "top_k" not in k
     assert k["system"] and [t["name"] for t in k["tools"]][0] == "read_kb"
     # assistant content included, tool_result sent back
     assert k["messages"][1]["role"] == "assistant"

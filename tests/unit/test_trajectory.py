@@ -13,7 +13,7 @@ from triage.models import PaymentException, RunConfig
 
 def _setup(tmp_path):
     exc = PaymentException(
-        exception_id="EX-1", payment_ref="PR-1", amount=Decimal("10"), currency="SGD",
+        exception_id="EX-1", payment_ref="PR-20261126001", amount=Decimal("1234567890.50"), currency="SGD",
         debtor_account="1234567890123", beneficiary_account="9876543210987",
         beneficiary_name="Tan Wei Ming", error_code="NSF", sanctions_flag=False,
         remarks="r", timestamp=datetime(2026, 11, 26),
@@ -94,11 +94,37 @@ def test_header_fields_not_corrupted(tmp_path):
     assert rec["timestamp"][:4].isdigit() and "****" not in rec["timestamp"]
 
 
-def test_payment_ref_and_amount_raw_in_log(tmp_path):
+def test_record_values_and_headers_untouched(tmp_path):
     log, path = _setup(tmp_path)
-    log.write("tool_result", payment_ref="PR-20261126", amount="1234567890.50")
+    log.run_id = "run-12345678901"
+    log.write(
+        "tool_result",
+        payment_ref="PR-20261126001",
+        amount=Decimal("1234567890.50"),
+        ts="2026-11-26T00:00:00",
+    )
     rec = json.loads(path.read_text())
-    assert rec["payment_ref"] == "PR-20261126" and rec["amount"] == "1234567890.50"
+    assert rec["run_id"] == "run-12345678901"
+    assert rec["payment_ref"] == "PR-20261126001"
+    assert rec["amount"] == "1234567890.50"
+    assert rec["ts"] == "2026-11-26T00:00:00"
+    assert "****" not in rec["timestamp"]
+
+
+def test_numeric_payload_values_masked(tmp_path):
+    log, path = _setup(tmp_path)
+    log.write("tool_result", acct=1234567890123, f=1234567890.12, small=42, flag=True)
+    rec = json.loads(path.read_text())
+    assert rec["acct"] == "****0123"
+    assert "1234567890" not in json.dumps(rec)
+    assert rec["small"] == 42 and rec["flag"] is True
+
+
+def test_unknown_payment_ref_value_masked_at_depth(tmp_path):
+    log, path = _setup(tmp_path)
+    log.write("tool_result", a={"b": [{"payment_ref": "9999888877776666"}]})
+    assert "9999888877776666" not in path.read_text()
+    assert "****6666" in path.read_text()
 
 
 def test_payload_header_collision_rejected(tmp_path):

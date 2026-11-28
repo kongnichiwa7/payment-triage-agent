@@ -57,10 +57,6 @@ def test_spaced_and_dashed_account_in_remarks_is_masked():
     assert "****2109" in payload["remarks"]
 
 
-def test_dates_not_masked():
-    assert mask_text("on 2026-11-26 ok") == "on 2026-11-26 ok"
-
-
 def test_name_in_remarks_replaced_case_insensitively():
     payload, _ = tokenise(_exc(remarks="pay TAN WEI MING today"))
     assert "TAN WEI MING" not in payload["remarks"]
@@ -103,11 +99,6 @@ def test_mask_uses_last4_of_digits():
     assert mask_text("12 3456 7890") == "****7890"
 
 
-def test_amounts_dates_not_masked():
-    assert mask_text("amount 1234567890.50 SGD") == "amount 1234567890.50 SGD"
-    assert mask_text("at 2026-11-26 10:00") == "at 2026-11-26 10:00"
-
-
 def test_payment_ref_left_raw():
     payload, _ = tokenise(_exc(payment_ref="PR-20261126"))
     assert payload["payment_ref"] == "PR-20261126"
@@ -122,3 +113,42 @@ def test_name_variants_masked(text):
     out = mask_text(text, tmap)
     for part in ("tan", "wei", "ming"):
         assert part not in out.lower().replace("name_token_1", "")
+
+
+@pytest.mark.parametrize(
+    "raw,last4",
+    [
+        ("1234567890.12", "0.12"),
+        ("1234.5678.9012", "9012"),
+        ("1234-56-78", "5678"),
+        ("1234-56-78 90", "7890"),
+        ("2026-11-26 1234", "1234"),
+        ("1234  5678 90", "7890"),
+        ("1234\n5678 90", "7890"),
+        ("1234\t5678\t90", "7890"),
+    ],
+)
+def test_failsafe_separators_and_exemptions(raw, last4):
+    out = mask_text(f"x {raw} y")
+    assert out.startswith("x ****") and out.endswith(" y")
+    digits = "".join(c for c in raw if c.isdigit())
+    assert out == f"x ****{digits[-4:]} y"
+
+
+def test_unknown_number_under_any_text_masked_but_known_values_protected():
+    exc = _exc(payment_ref="PR-20261126001", amount=Decimal("1234567890.50"))
+    payload, tmap = tokenise(exc)
+    assert payload["payment_ref"] == "PR-20261126001"
+    out = mask_text(
+        "ref PR-20261126001 amt 1234567890.50 at 2026-11-26T10:00:00 other 5555666677778888", tmap
+    )
+    assert "PR-20261126001" in out and "1234567890.50" in out
+    assert "2026-11-26T10:00:00" in out
+    assert "5555666677778888" not in out and "****8888" in out
+
+
+def test_protected_value_cannot_hide_adjacent_digits():
+    exc = _exc(payment_ref="PR-20261126001", amount=Decimal("10"))
+    _, tmap = tokenise(exc)
+    out = mask_text("1234 567 10", tmap)
+    assert "1234 567" not in out

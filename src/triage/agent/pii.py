@@ -4,12 +4,9 @@ import re
 
 from triage.models import PaymentException
 
-# ISO dates are skipped first; otherwise any digit run (single space/dash separators)
-# totalling >= 8 digits. Not part of a longer number or a decimal.
-_ACCOUNT_RE = re.compile(
-    r"(?P<date>(?<!\d)\d{4}-\d{2}-\d{2}(?!\d))"
-    r"|(?<!\d)(?<!\d\.)(?P<acct>\d(?:[ -]?\d)*)(?!\d|\.\d)"
-)
+# Fail safe: any sequence of >= 8 digits, groups joined by runs of whitespace, dash or dot.
+# No pattern-based exemptions; known non-PII values are protected by exact match instead.
+_ACCOUNT_RE = re.compile(r"(?<!\d)\d+(?:[ \t\r\n.\-]+\d+)*(?!\d)")
 
 
 def _last4(value: str) -> str:
@@ -17,12 +14,27 @@ def _last4(value: str) -> str:
 
 
 def _mask_match(m: re.Match[str]) -> str:
-    if m.group("date"):
-        return m.group(0)
     digits = re.sub(r"\D", "", m.group(0))
     if len(digits) < 8:
         return m.group(0)
     return _last4(digits)
+
+
+def _mask_digits(text: str, protected: frozenset[str]) -> str:
+    """Mask digit runs, leaving exact known non-PII values untouched."""
+    if not protected:
+        return _ACCOUNT_RE.sub(_mask_match, text)
+    alt = "|".join(re.escape(p) for p in sorted(protected, key=len, reverse=True))
+    # A protected value may not touch digits (even across a separator), so it cannot
+    # split and hide part of a longer number.
+    prot = re.compile(rf"(?<!\d)(?<!\d[\s.\-])(?:{alt})(?!\d)(?![\s.\-]\d)")
+    out, pos = [], 0
+    for m in prot.finditer(text):
+        out.append(_ACCOUNT_RE.sub(_mask_match, text[pos : m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(_ACCOUNT_RE.sub(_mask_match, text[pos:]))
+    return "".join(out)
 
 
 def _name_patterns(raw: str) -> list[re.Pattern[str]]:
@@ -49,6 +61,15 @@ class TokenMap:
     def __init__(self) -> None:
         self._accounts: dict[str, str] = {}
         self._names: dict[str, str] = {}
+        self._protected: set[str] = set()
+
+    def protect(self, *values: str) -> None:
+        """Register exact non-PII values (ids, amount, timestamp) exempt from digit masking."""
+        self._protected.update(v for v in values if v)
+
+    @property
+    def protected(self) -> frozenset[str]:
+        return frozenset(self._protected)
 
     def account_token(self, raw: str) -> str:
         if raw not in self._accounts:
@@ -82,7 +103,7 @@ class TokenMap:
 def mask_text(text: str, token_map: TokenMap | None = None) -> str:
     if token_map is not None:
         text = token_map.apply(text)
-    return _ACCOUNT_RE.sub(_mask_match, text)
+    return _mask_digits(text, token_map.protected if token_map is not None else frozenset())
 
 
 def tokenise(exc: PaymentException) -> tuple[dict, TokenMap]:
@@ -91,5 +112,6 @@ def tokenise(exc: PaymentException) -> tuple[dict, TokenMap]:
     data["debtor_account"] = tmap.account_token(exc.debtor_account)
     data["beneficiary_account"] = tmap.account_token(exc.beneficiary_account)
     data["beneficiary_name"] = tmap.name_token(exc.beneficiary_name)
+    tmap.protect(exc.exception_id, exc.payment_ref, str(exc.amount), exc.timestamp.isoformat())
     data["remarks"] = mask_text(exc.remarks, tmap)
     return data, tmap

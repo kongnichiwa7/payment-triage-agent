@@ -44,18 +44,14 @@ class TrajectoryLogger:
         if isinstance(value, str):
             return mask_text(value, self._token_map)
         if isinstance(value, dict):
-            return {
-                self._mask(str(k)): (
-                    self._token_map.apply(v)  # payment_ref is not PII: keep digits raw
-                    if k == "payment_ref" and isinstance(v, str)
-                    else self._mask(v)
-                )
-                for k, v in value.items()
-            }
+            return {self._mask(str(k)): self._mask(v) for k, v in value.items()}
         if isinstance(value, (list, tuple, set, frozenset)):
             return [self._mask(v) for v in value]
-        if value is None or isinstance(value, (bool, int, float)):
+        if value is None or isinstance(value, bool):
             return value
+        if isinstance(value, (int, float)):
+            masked = mask_text(str(value), self._token_map)
+            return masked if masked != str(value) else value
         return mask_text(str(value), self._token_map)
 
     def write(self, event: str, /, *, step: int | None = None, **payload) -> None:

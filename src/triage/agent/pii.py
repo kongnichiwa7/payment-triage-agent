@@ -29,9 +29,15 @@ def _mask_digits(text: str, protected: frozenset[str]) -> str:
     alt = "|".join(re.escape(p) for p in sorted(protected, key=len, reverse=True))
     # A protected value may not touch digits (even across a separator), so it cannot
     # split and hide part of a longer number.
-    prot = re.compile(rf"(?<!\d)(?<!\d{_SEP})(?:{alt})(?!\d)(?!{_SEP}\d)")
+    # Lookbehind must be fixed-width, so the "any run of separators" check on the
+    # left side is done in code below.
+    prot = re.compile(rf"(?<!\d)(?:{alt})(?!\d)(?!{_SEP}+\d)")
+    sep_tail = re.compile(rf"{_SEP}*$")
     out, pos = [], 0
     for m in prot.finditer(text):
+        before = text[: m.start()]
+        if before[: sep_tail.search(before).start()][-1:].isdigit():
+            continue  # touches an earlier digit run: mask it as part of that run
         out.append(_ACCOUNT_RE.sub(_mask_match, text[pos : m.start()]))
         out.append(m.group(0))
         pos = m.end()

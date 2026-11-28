@@ -170,3 +170,12 @@ def test_account_split_by_extra_separators_masked(sep):
     out = mask_text(f"acct {raw} please")
     assert raw not in out and "1234" not in out and "5678" not in out
     assert "****9012" in out
+
+
+@pytest.mark.parametrize("sep", ["  ", ",,", " ,", "/ ", "_-", "   "])
+def test_protected_value_cannot_hide_digits_across_repeated_separators(sep):
+    _, tmap = tokenise(_exc(amount=Decimal("1250.50")))
+    out = mask_text(f"1234567{sep}1250.50", tmap)
+    assert "1234567" not in out and "123" not in out
+    out2 = mask_text(f"1250.50{sep}1234567", tmap)
+    assert "1234567" not in out2

@@ -4,9 +4,11 @@ import re
 
 from triage.models import PaymentException
 
-# Fail safe: any sequence of >= 8 digits, groups joined by runs of whitespace, dash or dot.
+# Fail safe: any sequence of >= 8 digits, groups joined by runs of whitespace (incl. thin
+# space U+2009), dash, dot, slash, underscore or comma. Over-masks rather than leaks.
 # No pattern-based exemptions; known non-PII values are protected by exact match instead.
-_ACCOUNT_RE = re.compile(r"(?<!\d)\d+(?:[ \t\r\n.\-]+\d+)*(?!\d)")
+_SEP = r"[\s.\-/_,\u2009]"
+_ACCOUNT_RE = re.compile(rf"(?<!\d)\d+(?:{_SEP}+\d+)*(?!\d)")
 
 
 def _last4(value: str) -> str:
@@ -27,7 +29,7 @@ def _mask_digits(text: str, protected: frozenset[str]) -> str:
     alt = "|".join(re.escape(p) for p in sorted(protected, key=len, reverse=True))
     # A protected value may not touch digits (even across a separator), so it cannot
     # split and hide part of a longer number.
-    prot = re.compile(rf"(?<!\d)(?<!\d[\s.\-])(?:{alt})(?!\d)(?![\s.\-]\d)")
+    prot = re.compile(rf"(?<!\d)(?<!\d{_SEP})(?:{alt})(?!\d)(?!{_SEP}\d)")
     out, pos = [], 0
     for m in prot.finditer(text):
         out.append(_ACCOUNT_RE.sub(_mask_match, text[pos : m.start()]))
@@ -46,7 +48,7 @@ def _name_patterns(raw: str) -> list[re.Pattern[str]]:
         rot = parts[k:] + parts[:k]
         pats.append(r",?\s+".join(re.escape(p) for p in rot))
     pats.sort(key=len, reverse=True)
-    pats += [rf"(?<!\w){re.escape(p)}(?!\w)" for p in parts if len(p) >= 3]
+    pats += [rf"(?<!\w){re.escape(p)}(?!\w)" for p in parts if len(p) >= 2]
     out = []
     for i, p in enumerate(pats):
         if i < len(parts):

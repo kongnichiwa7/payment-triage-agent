@@ -152,3 +152,21 @@ def test_protected_value_cannot_hide_adjacent_digits():
     _, tmap = tokenise(exc)
     out = mask_text("1234 567 10", tmap)
     assert "1234 567" not in out
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("name,part", [("Ng Kai Wen", "Ng"), ("Li Mei", "Li")])
+def test_two_letter_name_part_masked_alone(name, part):
+    payload, _ = tokenise(_exc(beneficiary_name=name, remarks=f"Confirm with {part} before release"))
+    assert part not in payload["remarks"].split()
+    assert "NAME_TOKEN_1" in payload["remarks"]
+
+
+@pytest.mark.parametrize("sep", ["/", "_", ",", " "])
+def test_account_split_by_extra_separators_masked(sep):
+    raw = f"1234{sep}5678 9012"
+    out = mask_text(f"acct {raw} please")
+    assert raw not in out and "1234" not in out and "5678" not in out
+    assert "****9012" in out

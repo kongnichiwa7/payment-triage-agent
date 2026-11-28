@@ -55,7 +55,10 @@ def _block_dict(b: Any) -> dict:
         return {"type": "text", "text": b.text}
     if b.type == "tool_use":
         return {"type": "tool_use", "id": b.id, "name": b.name, "input": b.input}
-    return {"type": b.type}
+    # Any other block (thinking, redacted_thinking, future types) must round-trip unchanged.
+    if hasattr(b, "model_dump"):
+        return b.model_dump(exclude_none=True)
+    return {k: v for k, v in vars(b).items() if v is not None}
 
 
 def run_agent(

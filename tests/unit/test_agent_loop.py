@@ -198,3 +198,32 @@ def test_api_error_message_masked_in_log(tmp_path):
     client = FakeClient([RuntimeError(f"bad account {RAW_BENE}")] * 3)
     run_agent(make_record(), make_config(), tmp_path, client, sleep=lambda s: None)
     assert RAW_BENE not in (tmp_path / "trajectory.jsonl").read_text()
+
+
+class SDKBlock:
+    """Mimics an SDK pydantic block with model_dump."""
+
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+    def model_dump(self, exclude_none=False):
+        return {k: v for k, v in self.__dict__.items() if not (exclude_none and v is None)}
+
+
+def test_thinking_block_passed_back_unchanged(tmp_path):
+    think = SDKBlock(type="thinking", thinking="let me think", signature="sig", extra=None)
+    client = FakeClient([resp(think, tool_use("read_kb", {"exception_code": "FMT"}, "a")),
+                         resp(text("x"), stop="end_turn")])
+    run_agent(make_record(), make_config(), tmp_path, client)
+    asst = client.calls[1]["messages"][1]
+    assert asst["role"] == "assistant"
+    assert asst["content"][0] == {"type": "thinking", "thinking": "let me think", "signature": "sig"}
+    assert "let me think" not in (tmp_path / "trajectory.jsonl").read_text()
+
+
+def test_redacted_thinking_block_passed_back_unchanged(tmp_path):
+    red = NS(type="redacted_thinking", data="xyz")
+    client = FakeClient([resp(red, tool_use("read_kb", {"exception_code": "FMT"}, "a")),
+                         resp(text("x"), stop="end_turn")])
+    run_agent(make_record(), make_config(), tmp_path, client)
+    assert client.calls[1]["messages"][1]["content"][0] == {"type": "redacted_thinking", "data": "xyz"}

@@ -4,8 +4,12 @@ import re
 
 from triage.models import PaymentException
 
-# Plain 8-17 digit runs, or digit groups separated by single spaces/dashes.
-_ACCOUNT_RE = re.compile(r"\b(?:\d{8,17}|\d{3,4}(?:[ -]\d{3,4}){1,4})\b")
+# ISO dates are skipped first; otherwise any digit run (single space/dash separators)
+# totalling >= 8 digits. Not part of a longer number or a decimal.
+_ACCOUNT_RE = re.compile(
+    r"(?P<date>(?<!\d)\d{4}-\d{2}-\d{2}(?!\d))"
+    r"|(?<!\d)(?<!\d\.)(?P<acct>\d(?:[ -]?\d)*)(?!\d|\.\d)"
+)
 
 
 def _last4(value: str) -> str:
@@ -13,10 +17,30 @@ def _last4(value: str) -> str:
 
 
 def _mask_match(m: re.Match[str]) -> str:
+    if m.group("date"):
+        return m.group(0)
     digits = re.sub(r"\D", "", m.group(0))
-    if not 8 <= len(digits) <= 17:
+    if len(digits) < 8:
         return m.group(0)
     return _last4(digits)
+
+
+def _name_patterns(raw: str) -> list[re.Pattern[str]]:
+    parts = [p for p in re.split(r"[\s,]+", raw.strip()) if p]
+    if not parts:
+        return []
+    pats: list[str] = []
+    for k in range(len(parts)):  # full name in any rotation, with optional comma
+        rot = parts[k:] + parts[:k]
+        pats.append(r",?\s+".join(re.escape(p) for p in rot))
+    pats.sort(key=len, reverse=True)
+    pats += [rf"(?<!\w){re.escape(p)}(?!\w)" for p in parts if len(p) >= 3]
+    out = []
+    for i, p in enumerate(pats):
+        if i < len(parts):
+            p = rf"(?<!\w){p}(?!\w)"
+        out.append(re.compile(p, re.IGNORECASE))
+    return out
 
 
 class TokenMap:
@@ -37,9 +61,14 @@ class TokenMap:
             self._names[raw] = f"NAME_TOKEN_{len(self._names) + 1}"
         return self._names[raw]
 
-    def replacements(self) -> list[tuple[str, str]]:
-        pairs = list(self._accounts.items()) + list(self._names.items())
-        return sorted(pairs, key=lambda p: len(p[0]), reverse=True)
+    def apply(self, text: str) -> str:
+        for raw, token in sorted(self._accounts.items(), key=lambda p: -len(p[0])):
+            if raw:
+                text = text.replace(raw, token)
+        for raw, token in self._names.items():
+            for pat in _name_patterns(raw):
+                text = pat.sub(lambda _m, t=token: t, text)
+        return text
 
     def __repr__(self) -> str:
         return f"<TokenMap accounts={len(self._accounts)} names={len(self._names)} [values hidden]>"
@@ -52,9 +81,7 @@ class TokenMap:
 
 def mask_text(text: str, token_map: TokenMap | None = None) -> str:
     if token_map is not None:
-        for raw, token in token_map.replacements():
-            if raw:
-                text = re.sub(re.escape(raw), lambda _m, t=token: t, text, flags=re.IGNORECASE)
+        text = token_map.apply(text)
     return _ACCOUNT_RE.sub(_mask_match, text)
 
 

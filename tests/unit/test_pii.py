@@ -78,3 +78,47 @@ def test_token_map_repr_hides_values():
     r = repr(tmap)
     assert "Tan Wei Ming" not in r and "1234567890123" not in r
     assert "Tan Wei Ming" not in str(tmap)
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "text,raw",
+    [
+        ("acct 12345678901234567890 x", "12345678901234567890"),
+        ("acct1234567890123 x", "1234567890123"),
+        ("acct_1234567890123", "1234567890123"),
+        ("ref 1234-5678-90123", "1234-5678-90123"),
+        ("ref 12 3456 7890", "12 3456 7890"),
+    ],
+)
+def test_account_variants_masked(text, raw):
+    out = mask_text(text)
+    assert raw not in out
+    assert "****" in out
+
+
+def test_mask_uses_last4_of_digits():
+    assert mask_text("12 3456 7890") == "****7890"
+
+
+def test_amounts_dates_not_masked():
+    assert mask_text("amount 1234567890.50 SGD") == "amount 1234567890.50 SGD"
+    assert mask_text("at 2026-11-26 10:00") == "at 2026-11-26 10:00"
+
+
+def test_payment_ref_left_raw():
+    payload, _ = tokenise(_exc(payment_ref="PR-20261126"))
+    assert payload["payment_ref"] == "PR-20261126"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Tan, Wei Ming paid", "WEI MING TAN paid", "tan   wei\nming paid", "ask Wei about it", "Ming, Tan Wei"],
+)
+def test_name_variants_masked(text):
+    _, tmap = tokenise(_exc())
+    out = mask_text(text, tmap)
+    for part in ("tan", "wei", "ming"):
+        assert part not in out.lower().replace("name_token_1", "")

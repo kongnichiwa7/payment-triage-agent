@@ -24,6 +24,10 @@ ALLOWED_EVENTS = frozenset(
     }
 )
 
+_HEADER_KEYS = frozenset(
+    {"run_id", "case_id", "step", "event", "timestamp", "model", "prompt_version"}
+)
+
 
 class TrajectoryLogger:
     def __init__(
@@ -36,9 +40,30 @@ class TrajectoryLogger:
         self._prompt_version = config.prompt_version
         self._token_map = token_map  # used only for masking; never written
 
-    def write(self, event: str, step: int | None = None, **payload) -> None:
+    def _mask(self, value):
+        if isinstance(value, str):
+            return mask_text(value, self._token_map)
+        if isinstance(value, dict):
+            return {
+                self._mask(str(k)): (
+                    self._token_map.apply(v)  # payment_ref is not PII: keep digits raw
+                    if k == "payment_ref" and isinstance(v, str)
+                    else self._mask(v)
+                )
+                for k, v in value.items()
+            }
+        if isinstance(value, (list, tuple, set, frozenset)):
+            return [self._mask(v) for v in value]
+        if value is None or isinstance(value, (bool, int, float)):
+            return value
+        return mask_text(str(value), self._token_map)
+
+    def write(self, event: str, /, *, step: int | None = None, **payload) -> None:
         if event not in ALLOWED_EVENTS:
             raise ValueError(f"unknown trajectory event: {event!r}")
+        clash = _HEADER_KEYS & payload.keys()
+        if clash:
+            raise ValueError(f"payload keys collide with header fields: {sorted(clash)}")
         record: dict = {"run_id": self.run_id, "case_id": self.case_id}
         if step is not None:
             record["step"] = step
@@ -48,8 +73,9 @@ class TrajectoryLogger:
             model=self._model,
             prompt_version=self._prompt_version,
         )
-        record.update(payload)
-        line = mask_text(json.dumps(record, default=str, ensure_ascii=False), self._token_map)
+        # Only payload values are masked (before serialising); headers stay intact.
+        record.update(self._mask(payload))
+        line = json.dumps(record, ensure_ascii=False)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as f:
             f.write(line + "\n")

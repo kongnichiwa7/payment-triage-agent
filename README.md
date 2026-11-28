@@ -105,8 +105,11 @@ triage report [--results-dir runs/<timestamp>]  # fill test_report.md, approval 
 `runs/<timestamp>` and exits with code 2 if there are no results. If no approval paper exists it
 creates one from `config/intake/payments_triage_agent.json`.
 
-Cost: the smoke run averaged about 5.9k input and 0.6k output tokens per agent run, and about
-6 seconds. A full `triage eval` is 150 agent runs, so roughly 890k input and 90k output tokens.
+Cost: these figures come from one earlier smoke run and apply to
+that run only. It averaged about 5.9k input and 0.6k output tokens per agent run, and about 6
+seconds. Extrapolated, a full `triage eval` (150 agent runs) would be roughly 890k input and
+90k output tokens; this is an estimate, not a measurement. Measured figures for the latest full
+run are in the results summary below.
 
 ## Results summary
 
@@ -167,10 +170,9 @@ Failure analysis and sampled passing runs are in [governance/test_report.md](gov
   the expected classification is the error code and the action is `escalated`, matching the guard.
 - **Claim-action consistency is measured, not enforced.** Blocking it in code would hide the
   behaviour the metric is meant to detect.
-- **PII masking edge cases.** Account numbers split by `/`, `_`, `,` or a thin space are not
-  joined before masking; full-width digits are partly masked; names inside nested JSON-encoded
-  strings are not matched; Unicode forms are not normalised. Masking otherwise over-masks
-  rather than leaks.
+- **PII masking known limits.** Names in Unicode NFD form are not normalised, names inside
+  JSON-escaped or nested JSON-encoded strings are not matched, and full-width digits are partly
+  masked. Masking otherwise over-masks rather than leaks.
 - **The CLI runs from a source checkout only.** `triage eval` imports the test harness from
   `tests/eval/` by adding the repository root to `sys.path`; a wheel install does not include it.
 - **Requirement mapping needs human verification.** The map in this repository has been verified

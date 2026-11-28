@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-004",
+  "payment_ref": "PMT-2026-100148",
+  "amount": "46753.42",
+  "currency": "USD",
+  "debtor_account": "759235389836",
+  "beneficiary_account": "4672756864",
+  "beneficiary_name": "Tanjong Precision Works",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Beneficiary bank returned: account number does not exist",
+  "timestamp": "2026-02-01T12:49:00+08:00"
+}

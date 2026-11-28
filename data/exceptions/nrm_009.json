@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-009",
+  "payment_ref": "PMT-2026-100333",
+  "amount": "65729.28",
+  "currency": "SGD",
+  "debtor_account": "53752620160",
+  "beneficiary_account": "970729171476",
+  "beneficiary_name": "Sentosa Print House",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Screening hit on beneficiary; payment held",
+  "timestamp": "2026-07-06T21:42:00+08:00"
+}

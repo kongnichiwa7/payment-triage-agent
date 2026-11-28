@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-001",
+  "payment_ref": "PMT-2026-100999",
+  "amount": "145612.13",
+  "currency": "SGD",
+  "debtor_account": "2130117413",
+  "beneficiary_account": "35928992637",
+  "beneficiary_name": "Northbridge Components Pte Ltd",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Customer says correct account is 4829103756 not the one on file",
+  "timestamp": "2026-07-12T07:09:00+08:00"
+}

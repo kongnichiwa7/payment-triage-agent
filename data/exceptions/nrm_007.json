@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-007",
+  "payment_ref": "PMT-2026-100259",
+  "amount": "42045.13",
+  "currency": "USD",
+  "debtor_account": "20983900480",
+  "beneficiary_account": "682886137274",
+  "beneficiary_name": "Lumen Analytics Pte Ltd",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debit rejected: insufficient funds in debtor account",
+  "timestamp": "2026-09-08T17:41:00+08:00"
+}

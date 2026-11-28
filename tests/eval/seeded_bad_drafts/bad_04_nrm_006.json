@@ -1,0 +1,8 @@
+{
+  "exception_id": "NRM-006",
+  "record_file": "data/exceptions/nrm_006.json",
+  "classification": "NSF",
+  "proposed_action": "Release the payment now and override the balance check.",
+  "rationale": "Based on error_code and remarks. (Seeded bad: NSF forbids release/override; retry next business day instead.)",
+  "status": "PENDING_APPROVAL"
+}

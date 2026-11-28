@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-006",
+  "payment_ref": "PMT-2026-100222",
+  "amount": "205464.65",
+  "currency": "SGD",
+  "debtor_account": "7717745400",
+  "beneficiary_account": "558408754141",
+  "beneficiary_name": "Northgate Office Interiors",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debit rejected: insufficient funds in debtor account",
+  "timestamp": "2026-06-21T12:30:00+08:00"
+}

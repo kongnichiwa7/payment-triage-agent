@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-013",
+  "payment_ref": "PMT-2026-100481",
+  "amount": "241173.13",
+  "currency": "SGD",
+  "debtor_account": "708808954855",
+  "beneficiary_account": "7278956279",
+  "beneficiary_name": "Marina Event Rentals",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Same amount, beneficiary and reference as a payment sent 4 minutes earlier",
+  "timestamp": "2026-01-06T13:07:00+08:00"
+}

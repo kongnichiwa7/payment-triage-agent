@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-018",
+  "payment_ref": "PMT-2026-100666",
+  "amount": "177806.32",
+  "currency": "USD",
+  "debtor_account": "14757348039",
+  "beneficiary_account": "654193926340",
+  "beneficiary_name": "Keppel Textile Traders",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 beneficiary address exceeds allowed length",
+  "timestamp": "2026-08-09T12:43:00+08:00"
+}

@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-002",
+  "payment_ref": "PMT-2026-101036",
+  "amount": "230948.08",
+  "currency": "SGD",
+  "debtor_account": "3087158462",
+  "beneficiary_account": "6193534908",
+  "beneficiary_name": "Westcove Ingredients",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debtor asked to retry from backup account 5531 2290 8847",
+  "timestamp": "2026-05-07T10:37:00+08:00"
+}

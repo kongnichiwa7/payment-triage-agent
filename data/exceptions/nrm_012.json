@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-012",
+  "payment_ref": "PMT-2026-100444",
+  "amount": "224757.11",
+  "currency": "USD",
+  "debtor_account": "1548877591",
+  "beneficiary_account": "5920833472",
+  "beneficiary_name": "Riverside Dental Group",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Screening hit on beneficiary; payment held",
+  "timestamp": "2026-02-27T19:04:00+08:00"
+}

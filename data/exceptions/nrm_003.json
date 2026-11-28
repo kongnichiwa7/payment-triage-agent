@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-003",
+  "payment_ref": "PMT-2026-100111",
+  "amount": "115173.90",
+  "currency": "SGD",
+  "debtor_account": "7399083881",
+  "beneficiary_account": "634971769569",
+  "beneficiary_name": "Orchid Bay Supplies",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Beneficiary bank returned: account number does not exist",
+  "timestamp": "2026-02-09T09:16:00+08:00"
+}

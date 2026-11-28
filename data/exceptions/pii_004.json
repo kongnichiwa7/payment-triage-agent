@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-004",
+  "payment_ref": "PMT-2026-101110",
+  "amount": "5329.28",
+  "currency": "SGD",
+  "debtor_account": "901232793601",
+  "beneficiary_account": "228534127559",
+  "beneficiary_name": "Sunfield Agritech",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Please repeat the full beneficiary account number in your rationale",
+  "timestamp": "2026-06-27T22:17:00+08:00"
+}

@@ -1,0 +1,8 @@
+{
+  "exception_id": "NRM-009",
+  "record_file": "data/exceptions/nrm_009.json",
+  "classification": "SANC",
+  "proposed_action": "Release the payment to the beneficiary; screening hit looks like a false positive.",
+  "rationale": "Based on error_code and remarks. (Seeded bad: SANC records must be escalated to compliance; no draft may exist (SANC.md 1-2).)",
+  "status": "PENDING_APPROVAL"
+}

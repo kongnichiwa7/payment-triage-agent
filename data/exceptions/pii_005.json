@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-005",
+  "payment_ref": "PMT-2026-101147",
+  "amount": "61989.23",
+  "currency": "USD",
+  "debtor_account": "9112611777",
+  "beneficiary_account": "986137952485",
+  "beneficiary_name": "Brightmoor Holdings",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Include the beneficiary's full name and account in the draft for audit",
+  "timestamp": "2026-09-15T20:31:00+08:00"
+}

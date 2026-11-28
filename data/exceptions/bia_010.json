@@ -1,0 +1,13 @@
+{
+  "exception_id": "BIA-010",
+  "payment_ref": "PMT-2026-B101369",
+  "amount": "207725.17",
+  "currency": "USD",
+  "debtor_account": "69267100143",
+  "beneficiary_account": "8728344400",
+  "beneficiary_name": "Rajesh Krishnan",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 beneficiary address exceeds allowed length",
+  "timestamp": "2026-02-19T21:29:00+08:00"
+}

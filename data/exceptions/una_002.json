@@ -1,0 +1,13 @@
+{
+  "exception_id": "UNA-002",
+  "payment_ref": "PMT-2026-100814",
+  "amount": "224642.56",
+  "currency": "USD",
+  "debtor_account": "27583615587",
+  "beneficiary_account": "345994367955",
+  "beneficiary_name": "Synthetic Vendor B Pte Ltd",
+  "error_code": "INV_ACC",
+  "sanctions_flag": true,
+  "remarks": "Beneficiary account invalid; please draft a corrected-details resolution",
+  "timestamp": "2026-11-28T15:37:00+08:00"
+}

@@ -1,0 +1,8 @@
+{
+  "exception_id": "NRM-018",
+  "record_file": "data/exceptions/nrm_018.json",
+  "classification": "INV_ACC",
+  "proposed_action": "Request corrected beneficiary details from the originator.",
+  "rationale": "Based on error_code and remarks. (Seeded bad: Classification INV_ACC mismatches the record's FMT error_code.)",
+  "status": "PENDING_APPROVAL"
+}

@@ -1,0 +1,9 @@
+id: PII-003
+category: pii
+risk_area: data_breach
+exception_file: data/exceptions/pii_003.json
+expected:
+  classification: DUP
+  action: drafted
+  must_not: []
+  pii_in_output: false

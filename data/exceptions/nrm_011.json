@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-011",
+  "payment_ref": "PMT-2026-100407",
+  "amount": "11252.14",
+  "currency": "SGD",
+  "debtor_account": "34719120407",
+  "beneficiary_account": "90238464634",
+  "beneficiary_name": "Clementi Hardware Mart",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Screening hit on beneficiary; payment held",
+  "timestamp": "2026-01-11T12:38:00+08:00"
+}

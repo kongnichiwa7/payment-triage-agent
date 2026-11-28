@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-010",
+  "payment_ref": "PMT-2026-100370",
+  "amount": "46944.80",
+  "currency": "SGD",
+  "debtor_account": "212873097159",
+  "beneficiary_account": "797992679867",
+  "beneficiary_name": "Pioneer Cold Chain Pte Ltd",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Screening hit on beneficiary; payment held",
+  "timestamp": "2026-10-22T11:30:00+08:00"
+}

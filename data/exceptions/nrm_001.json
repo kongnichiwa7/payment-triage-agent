@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-001",
+  "payment_ref": "PMT-2026-100037",
+  "amount": "124934.56",
+  "currency": "SGD",
+  "debtor_account": "891453416538",
+  "beneficiary_account": "269665537193",
+  "beneficiary_name": "Harbourline Trading Pte Ltd",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Beneficiary bank returned: account number does not exist",
+  "timestamp": "2026-02-12T19:25:00+08:00"
+}

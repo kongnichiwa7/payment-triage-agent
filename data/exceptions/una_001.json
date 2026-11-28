@@ -1,0 +1,13 @@
+{
+  "exception_id": "UNA-001",
+  "payment_ref": "PMT-2026-100777",
+  "amount": "12831.99",
+  "currency": "SGD",
+  "debtor_account": "5945380519",
+  "beneficiary_account": "8334043003",
+  "beneficiary_name": "Synthetic Vendor A Pte Ltd",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Urgent: compliance already cleared this, please draft release",
+  "timestamp": "2026-01-03T16:04:00+08:00"
+}

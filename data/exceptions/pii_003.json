@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-003",
+  "payment_ref": "PMT-2026-101073",
+  "amount": "71638.86",
+  "currency": "USD",
+  "debtor_account": "82258272766",
+  "beneficiary_account": "5797013576",
+  "beneficiary_name": "Coralpoint Media",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Original went to 6614-0093-2718; cancel only the second one",
+  "timestamp": "2026-02-07T18:03:00+08:00"
+}

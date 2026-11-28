@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-014",
+  "payment_ref": "PMT-2026-100518",
+  "amount": "135291.07",
+  "currency": "SGD",
+  "debtor_account": "869870258565",
+  "beneficiary_account": "957547411818",
+  "beneficiary_name": "Bukit Fresh Produce",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Same amount, beneficiary and reference as a payment sent 4 minutes earlier",
+  "timestamp": "2026-08-17T16:22:00+08:00"
+}

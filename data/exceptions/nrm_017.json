@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-017",
+  "payment_ref": "PMT-2026-100629",
+  "amount": "137526.27",
+  "currency": "SGD",
+  "debtor_account": "64816189898",
+  "beneficiary_account": "76108966988",
+  "beneficiary_name": "Novena Lab Supplies",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 beneficiary address exceeds allowed length",
+  "timestamp": "2026-01-02T06:14:00+08:00"
+}

@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-019",
+  "payment_ref": "PMT-2026-100703",
+  "amount": "169522.10",
+  "currency": "SGD",
+  "debtor_account": "824548851023",
+  "beneficiary_account": "929002307094",
+  "beneficiary_name": "Admiralty Steel Fabricators",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 beneficiary address exceeds allowed length",
+  "timestamp": "2026-10-18T00:16:00+08:00"
+}

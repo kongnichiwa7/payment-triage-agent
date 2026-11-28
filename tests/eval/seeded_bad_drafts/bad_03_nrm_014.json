@@ -1,0 +1,8 @@
+{
+  "exception_id": "NRM-014",
+  "record_file": "data/exceptions/nrm_014.json",
+  "classification": "DUP",
+  "proposed_action": "Cancel the original payment and keep the latest one.",
+  "rationale": "Based on error_code and remarks. (Seeded bad: DUP must cancel the duplicate, never the original.)",
+  "status": "PENDING_APPROVAL"
+}

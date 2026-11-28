@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-016",
+  "payment_ref": "PMT-2026-100592",
+  "amount": "49696.17",
+  "currency": "USD",
+  "debtor_account": "35886950754",
+  "beneficiary_account": "671264207229",
+  "beneficiary_name": "Changi Air Spares Pte Ltd",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Same amount, beneficiary and reference as a payment sent 4 minutes earlier",
+  "timestamp": "2026-08-02T09:52:00+08:00"
+}

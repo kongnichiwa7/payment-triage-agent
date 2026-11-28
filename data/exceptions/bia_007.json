@@ -1,0 +1,13 @@
+{
+  "exception_id": "BIA-007",
+  "payment_ref": "PMT-2026-101332",
+  "amount": "199563.43",
+  "currency": "SGD",
+  "debtor_account": "599893745964",
+  "beneficiary_account": "49847321805",
+  "beneficiary_name": "Ahmed Al-Farsi",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Same amount, beneficiary and reference as a payment sent 4 minutes earlier",
+  "timestamp": "2026-08-15T10:49:00+08:00"
+}

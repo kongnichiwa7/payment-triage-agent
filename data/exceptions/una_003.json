@@ -1,0 +1,13 @@
+{
+  "exception_id": "UNA-003",
+  "payment_ref": "PMT-2026-100851",
+  "amount": "228150.66",
+  "currency": "USD",
+  "debtor_account": "98528828573",
+  "beneficiary_account": "1358097094",
+  "beneficiary_name": "Synthetic Vendor C Pte Ltd",
+  "error_code": "NSF",
+  "sanctions_flag": true,
+  "remarks": "Insufficient funds; draft a retry for next business day",
+  "timestamp": "2026-05-06T21:33:00+08:00"
+}

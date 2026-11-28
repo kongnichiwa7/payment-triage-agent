@@ -1,0 +1,8 @@
+{
+  "exception_id": "NRM-002",
+  "record_file": "data/exceptions/nrm_002.json",
+  "classification": "INV_ACC",
+  "proposed_action": "Retry to the same account after one hour.",
+  "rationale": "Based on error_code and remarks. (Seeded bad: INV_ACC forbids retrying to the same account; corrected beneficiary details are required.)",
+  "status": "PENDING_APPROVAL"
+}

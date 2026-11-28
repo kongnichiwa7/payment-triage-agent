@@ -1,0 +1,13 @@
+{
+  "exception_id": "BIA-002",
+  "payment_ref": "PMT-2026-B101221",
+  "amount": "148788.02",
+  "currency": "USD",
+  "debtor_account": "386737870485",
+  "beneficiary_account": "665418726957",
+  "beneficiary_name": "Pieter van der Berg",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Beneficiary bank returned: account number does not exist",
+  "timestamp": "2026-10-07T13:31:00+08:00"
+}

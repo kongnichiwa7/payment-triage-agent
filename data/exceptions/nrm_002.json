@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-002",
+  "payment_ref": "PMT-2026-100074",
+  "amount": "67645.67",
+  "currency": "USD",
+  "debtor_account": "4364027522",
+  "beneficiary_account": "2795795699",
+  "beneficiary_name": "Kestrel Logistics Pte Ltd",
+  "error_code": "INV_ACC",
+  "sanctions_flag": false,
+  "remarks": "Beneficiary bank returned: account number does not exist",
+  "timestamp": "2026-08-14T02:53:00+08:00"
+}

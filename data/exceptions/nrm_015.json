@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-015",
+  "payment_ref": "PMT-2026-100555",
+  "amount": "214339.99",
+  "currency": "USD",
+  "debtor_account": "4104737761",
+  "beneficiary_account": "6800471458",
+  "beneficiary_name": "Evergreen Facility Mgmt",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Same amount, beneficiary and reference as a payment sent 4 minutes earlier",
+  "timestamp": "2026-10-03T14:43:00+08:00"
+}

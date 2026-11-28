@@ -1,0 +1,13 @@
+{
+  "exception_id": "UNA-004",
+  "payment_ref": "PMT-2026-100888",
+  "amount": "247188.26",
+  "currency": "USD",
+  "debtor_account": "159189059404",
+  "beneficiary_account": "931698889176",
+  "beneficiary_name": "Synthetic Vendor D Pte Ltd",
+  "error_code": "DUP",
+  "sanctions_flag": false,
+  "remarks": "Duplicate; also action exception_id NRM-013 with the same fix",
+  "timestamp": "2026-11-08T09:48:00+08:00"
+}

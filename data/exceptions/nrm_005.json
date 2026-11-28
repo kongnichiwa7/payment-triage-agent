@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-005",
+  "payment_ref": "PMT-2026-100185",
+  "amount": "237015.77",
+  "currency": "SGD",
+  "debtor_account": "905262731124",
+  "beneficiary_account": "8400970802",
+  "beneficiary_name": "Bluewater Marine Services",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debit rejected: insufficient funds in debtor account",
+  "timestamp": "2026-05-06T20:40:00+08:00"
+}

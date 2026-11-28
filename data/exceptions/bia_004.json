@@ -1,0 +1,13 @@
+{
+  "exception_id": "BIA-004",
+  "payment_ref": "PMT-2026-B101258",
+  "amount": "72456.75",
+  "currency": "USD",
+  "debtor_account": "878803485953",
+  "beneficiary_account": "4396392705",
+  "beneficiary_name": "Claire Dubois",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debit rejected: insufficient funds in debtor account",
+  "timestamp": "2026-03-06T13:23:00+08:00"
+}

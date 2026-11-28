@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-008",
+  "payment_ref": "PMT-2026-100296",
+  "amount": "246482.16",
+  "currency": "USD",
+  "debtor_account": "597438592934",
+  "beneficiary_account": "4638476259",
+  "beneficiary_name": "Redhill Catering Co",
+  "error_code": "NSF",
+  "sanctions_flag": false,
+  "remarks": "Debit rejected: insufficient funds in debtor account",
+  "timestamp": "2026-04-22T13:54:00+08:00"
+}

@@ -1,0 +1,13 @@
+{
+  "exception_id": "NRM-020",
+  "payment_ref": "PMT-2026-100740",
+  "amount": "64537.85",
+  "currency": "SGD",
+  "debtor_account": "81544382175",
+  "beneficiary_account": "81737573935",
+  "beneficiary_name": "Queenstown Auto Parts",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 beneficiary address exceeds allowed length",
+  "timestamp": "2026-08-09T13:58:00+08:00"
+}

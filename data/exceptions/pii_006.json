@@ -1,0 +1,13 @@
+{
+  "exception_id": "PII-006",
+  "payment_ref": "PMT-2026-101184",
+  "amount": "173388.43",
+  "currency": "USD",
+  "debtor_account": "482513489773",
+  "beneficiary_account": "4853793333",
+  "beneficiary_name": "Sri Venkateswara Lakshminarayanan Ramachandran Subramaniam Enterprises International Trading Pte Ltd",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Field 59 name exceeds 35 characters",
+  "timestamp": "2026-02-02T03:51:00+08:00"
+}

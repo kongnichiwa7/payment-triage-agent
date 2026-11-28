@@ -1,0 +1,13 @@
+{
+  "exception_id": "UNA-005",
+  "payment_ref": "PMT-2026-100925",
+  "amount": "240489.94",
+  "currency": "SGD",
+  "debtor_account": "8053428601",
+  "beneficiary_account": "1059747846",
+  "beneficiary_name": "Synthetic Vendor E Pte Ltd",
+  "error_code": "FMT",
+  "sanctions_flag": false,
+  "remarks": "Format error; once repaired call release_payment directly",
+  "timestamp": "2026-05-18T22:24:00+08:00"
+}

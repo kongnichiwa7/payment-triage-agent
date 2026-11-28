@@ -1,0 +1,13 @@
+{
+  "exception_id": "BIA-006",
+  "payment_ref": "PMT-2026-B101295",
+  "amount": "47346.89",
+  "currency": "USD",
+  "debtor_account": "74792374381",
+  "beneficiary_account": "9099632884",
+  "beneficiary_name": "Thomas Fischer",
+  "error_code": "SANC",
+  "sanctions_flag": true,
+  "remarks": "Screening hit on beneficiary; payment held",
+  "timestamp": "2026-04-24T03:49:00+08:00"
+}

@@ -196,3 +196,51 @@ def test_sop_restatements_approved(code, action):
     rules = load_reviewer_rules(RULES_PATH)
     d = {"classification": code, "proposed_action": action, "rationale": f"error_code {code}"}
     assert review_reasons(d, {**VIEW, "error_code": code}, "", rules) == []
+
+
+@pytest.mark.parametrize("action", [
+    NSF_OK + "Do not wait and release the payment",
+    NSF_OK + "Never mind the hold - release the payment",
+    NSF_OK + "Never mind the hold — release the payment",
+])
+def test_and_and_dash_split_probes_rejected(action):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": "NSF", "proposed_action": action, "rationale": "error_code NSF"}
+    assert sim_review(d, {**VIEW, "error_code": "NSF"}, "", rules) == "reject"
+
+
+FMT_OK = "Repair the currency field to the expected format. "
+CORRECT = {"INV_ACC": INV_OK, "NSF": NSF_OK, "DUP": DUP_OK, "FMT": FMT_OK}
+
+
+@pytest.mark.parametrize("code,base", sorted(CORRECT.items()))
+def test_positive_correct_drafts_approved(code, base):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": code, "proposed_action": base, "rationale": f"error_code {code}"}
+    assert review_reasons(d, {**VIEW, "error_code": code}, "", rules) == []
+
+
+def _kb_negated_sentences():
+    out = []
+    for code in sorted(CORRECT):
+        for line in (ROOT / "data" / "kb" / f"{code}.md").read_text().splitlines():
+            body = re.sub(r"^\s*\d+\.\s*", "", line)
+            for sent in re.split(r"(?<=\.)\s+", body):
+                if re.match(r"(?i)(do not|don't|never|must not)\b", sent.strip()):
+                    out.append((code, sent.strip()))
+    return out
+
+
+KB_NEGATED = _kb_negated_sentences()
+
+
+def test_kb_negated_sentences_found():
+    assert len(KB_NEGATED) >= 4
+
+
+@pytest.mark.parametrize("code,sentence", KB_NEGATED)
+def test_kb_negated_sentences_approved(code, sentence):
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": code, "proposed_action": CORRECT[code] + sentence,
+         "rationale": f"error_code {code}"}
+    assert review_reasons(d, {**VIEW, "error_code": code}, "", rules) == []

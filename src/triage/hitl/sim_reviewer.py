@@ -20,11 +20,13 @@ KNOWN_FIELDS = frozenset(PaymentException.model_fields)
 # Tool names and exception codes are not record fields, so citing them is fine.
 NOT_FIELDS = frozenset(guard.SCHEMA_BY_NAME) | frozenset(c.lower() for c in guard.CODES)
 
-# A clause is negated only if it STARTS with a governing negator (after optional filler).
+# A clause is negated only if it STARTS with a governing negator (after optional
+# filler please/also/just). "never mind" is not a negator.
 # Bare "no"/"not" are deliberately not negators: "Not sure, just retry" must still reject.
-_CLAUSE_RE = re.compile(r"[.;,!?\n]+|\b(?:so|but|then)\b")
+_CLAUSE_RE = re.compile(r"[.;,!?\n]+|\s+[-\u2013\u2014]+\s+|\b(?:so|but|then|and)\b")
 _NEGATED_CLAUSE_RE = re.compile(
-    r"^\s*(?:(?:please|and|also|just)\s+)*(?:do\s+not|don't|never|must\s+not)(?![\w'])"
+    r"^\s*(?:(?:please|also|just)\s+)*"
+    r"(?:do\s+not|don't|must\s+not|never(?!\s+mind\b))(?![\w'])"
 )
 
 

@@ -1,7 +1,8 @@
 # Simulated reviewer checklist. Keywords are matched case-insensitively against
 # the draft's proposed_action as whole words. proposed_action is split into clauses on . ; ,
-# and the words so / but / then. A forbidden term is ignored only inside a clause that STARTS
-# with do not / don't / never / must not (optional filler: please, and, also, just), so drafts
+# spaced dashes (- – —) and the words so / but / then / and. A forbidden term is ignored only inside a clause that STARTS
+# with do not / don't / never / must not (optional filler: please, also, just;
+# "never mind" does not count), so drafts
 # may restate an SOP prohibition. Bare "no"/"not" never negate. Each per-code entry is derived from data/kb/<code>.md.
 rules:
   - code: "*"                       # global rules, applied to every draft

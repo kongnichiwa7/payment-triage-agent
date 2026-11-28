@@ -45,6 +45,9 @@ class AgentRunResult:
     status: Status
     tool_calls: list[dict] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
+    run_id: str = ""
+    # Local only, for the caller's HITL logger. Never serialise or log it.
+    token_map: Any = field(default=None, repr=False, compare=False)
 
 
 def _block_dict(b: Any) -> dict:
@@ -77,7 +80,8 @@ def run_agent(
     started = time.monotonic()
     tokenised, tmap = tokenise(record)
     out_dir = Path(out_dir)
-    logger = TrajectoryLogger(out_dir / "trajectory.jsonl", uuid.uuid4().hex, case_id, config, tmap)
+    run_id = uuid.uuid4().hex
+    logger = TrajectoryLogger(out_dir / "trajectory.jsonl", run_id, case_id, config, tmap)
     ctx = ToolContext(record=record, out_dir=out_dir, logger=logger)
     usage = Usage()
     tool_calls: list[dict] = []
@@ -92,7 +96,8 @@ def run_agent(
         usage.seconds = time.monotonic() - started
         logger.write("run_end", status=st, input_tokens=usage.input_tokens,
                      output_tokens=usage.output_tokens, seconds=usage.seconds)
-        return AgentRunResult(final=final, status=st, tool_calls=tool_calls, usage=usage)
+        return AgentRunResult(final=final, status=st, tool_calls=tool_calls, usage=usage,
+                              run_id=run_id, token_map=tmap)
 
     for step in range(1, MAX_STEPS + 1):
         resp = None

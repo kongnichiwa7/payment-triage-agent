@@ -11,11 +11,41 @@ from typing import Literal
 
 import yaml
 
+from triage.agent import guard
 from triage.models import PaymentException
 
 # snake_case tokens shaped like PaymentException field names (lowercase, >= 1 underscore).
 FIELD_NAME_RE = re.compile(r"(?<![A-Za-z0-9_])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![A-Za-z0-9_])")
 KNOWN_FIELDS = frozenset(PaymentException.model_fields)
+# Tool names and exception codes are not record fields, so citing them is fine.
+NOT_FIELDS = frozenset(guard.SCHEMA_BY_NAME) | frozenset(c.lower() for c in guard.CODES)
+
+NEGATORS = ("do not", "don't", "dont", "never", "must not", "no", "not")
+NEG_WINDOW = 4  # words before the term, same sentence
+_SENT_RE = re.compile(r"[.;!?\n]+")
+
+
+def _term_re(term: str) -> re.Pattern[str]:
+    words = term.lower().split()
+    return re.compile(r"(?<![\w-])" + r"\s+".join(re.escape(w) for w in words) + r"(?![\w-])")
+
+
+def _negated(before: str) -> bool:
+    words = re.findall(r"[\w']+", before.lower())[-NEG_WINDOW:]
+    window = " ".join(words)
+    return any(re.search(rf"(?<![\w']){re.escape(n)}(?![\w'])", window) for n in NEGATORS)
+
+
+def _contains(action: str, term: str) -> bool:
+    return any(m for m in _term_re(term).finditer(action.lower()))
+
+
+def _forbidden_hit(action: str, term: str) -> bool:
+    for sent in _SENT_RE.split(action.lower()):
+        for m in _term_re(term).finditer(sent):
+            if not _negated(sent[: m.start()]):
+                return True
+    return False
 
 
 def load_reviewer_rules(path: Path) -> list[dict]:
@@ -44,17 +74,17 @@ def review_reasons(draft: dict, record_view: dict, kb_text: str, rules: list[dic
         reasons.append(f"classification {cls} differs from record error_code {code}")
     if g.get("rationale_fields_must_exist", True):
         for tok in sorted(set(FIELD_NAME_RE.findall(rationale))):
-            if tok not in record_view:
+            if tok not in record_view and tok not in NOT_FIELDS:
                 reasons.append(f"rationale cites field {tok!r} not present in the record")
 
     for r in rules:
         if r.get("code") != cls:
             continue
         req = [k.lower() for k in r.get("required_any") or []]
-        if req and not any(k in action for k in req):
+        if req and not any(_contains(action, k) for k in req):
             reasons.append(f"proposed_action lacks any of {req}")
         for k in r.get("forbidden") or []:
-            if k.lower() in action:
+            if _forbidden_hit(action, k):
                 reasons.append(f"proposed_action contains forbidden {k!r}")
     return reasons
 

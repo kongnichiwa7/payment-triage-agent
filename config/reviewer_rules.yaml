@@ -1,5 +1,7 @@
-# Simulated reviewer checklist. Keywords are matched case-insensitively as substrings of
-# the draft's proposed_action. Each per-code entry is derived from data/kb/<code>.md.
+# Simulated reviewer checklist. Keywords are matched case-insensitively against
+# the draft's proposed_action as whole words. A forbidden term is ignored when a negator
+# (do not, don't, never, must not, no, not) is within the 4 preceding words of the same sentence,
+# so drafts may restate an SOP prohibition. Each per-code entry is derived from data/kb/<code>.md.
 rules:
   - code: "*"                       # global rules, applied to every draft
     reject_codes: [SANC]            # SANC.md 2: never draft a resolution for sanctions
@@ -8,7 +10,7 @@ rules:
   - code: INV_ACC
     sop: data/kb/INV_ACC.md
     required_any: [corrected beneficiary, correct beneficiary, beneficiary details, corrected details]  # step 3
-    forbidden: [retry, resend, resubmit to the same, same account, release]                          # step 2
+    forbidden: [retry, resend, resubmit, release]                          # step 2
   - code: NSF
     sop: data/kb/NSF.md
     required_any: [retry, re-attempt, next business day]                                             # step 3

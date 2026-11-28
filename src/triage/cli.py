@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import json
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 import typer
 
-from triage.agent.pii import tokenise
 from triage.agent.prompt_registry import PromptNotRegistered, verify_active_prompt
 from triage.models import PaymentException, load_run_config
 
@@ -100,8 +98,9 @@ def run(exception: Path = typer.Option(..., "--exception", exists=False)) -> Non
         raise typer.Exit(code=1)
     new_text = typer.prompt("New proposed_action") if decision == "edit" else None
     reviewer = typer.prompt("Reviewer name")
-    _, tmap = tokenise(record)
-    logger = TrajectoryLogger(out_dir / "trajectory.jsonl", uuid.uuid4().hex, "live", config, tmap)
+    # Same run_id and TokenMap as the agent run, so all events share one run_id (spec 6).
+    logger = TrajectoryLogger(out_dir / "trajectory.jsonl", result.run_id, "live", config,
+                              result.token_map)
     decide(draft_path, decision, reviewer, new_text, logger)
     typer.echo(f"Recorded {decision} by {reviewer.strip()}.")
 

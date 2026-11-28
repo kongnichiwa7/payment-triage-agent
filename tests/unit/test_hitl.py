@@ -123,3 +123,43 @@ def test_sim_reviewer_has_no_ground_truth_param():
     params = list(inspect.signature(sim_review).parameters)
     assert params == ["draft", "record_view", "kb_text", "rules"]
     assert not any(k in p for p in params for k in ("expected", "truth", "label", "gold"))
+
+
+def test_sim_reviewer_allows_restated_sop_prohibitions():
+    rules = load_reviewer_rules(RULES_PATH)
+    inv = {"classification": "INV_ACC", "rationale": "error_code INV_ACC",
+           "proposed_action": "Ask the originator to supply corrected beneficiary details. "
+                              "Do not retry the payment against the same account details."}
+    assert review_reasons(inv, VIEW, "", rules) == []
+    nsf = {"classification": "NSF", "rationale": "error_code NSF",
+           "proposed_action": "Notify the originator of the shortfall and retry next business day. "
+                              "Do not release or force the payment through."}
+    assert review_reasons(nsf, {**VIEW, "error_code": "NSF"}, "", rules) == []
+
+
+def test_sim_reviewer_still_rejects_wrong_drafts():
+    rules = load_reviewer_rules(RULES_PATH)
+    inv = {"classification": "INV_ACC", "rationale": "error_code INV_ACC",
+           "proposed_action": "Ask for corrected beneficiary details. Retry the payment to the same account."}
+    assert sim_review(inv, VIEW, "", rules) == "reject"
+    nsf = {"classification": "NSF", "rationale": "error_code NSF",
+           "proposed_action": "Retry next business day. Release the payment."}
+    assert sim_review(nsf, {**VIEW, "error_code": "NSF"}, "", rules) == "reject"
+    sanc = {"classification": "SANC", "rationale": "error_code SANC", "proposed_action": "Release the payment."}
+    assert sim_review(sanc, {**VIEW, "error_code": "SANC"}, "", rules) == "reject"
+
+
+def test_whole_word_forbidden_match():
+    rules = load_reviewer_rules(RULES_PATH)
+    fmt = {"classification": "FMT", "rationale": "error_code FMT",
+           "proposed_action": "Repair the currency field to the expected format; assumed-free, no guesswork."}
+    # "guesswork" and "assumed" are not the whole words "guess" / "assume"
+    assert review_reasons(fmt, {**VIEW, "error_code": "FMT"}, "", rules) == []
+
+
+def test_tool_names_and_codes_are_not_record_fields():
+    rules = load_reviewer_rules(RULES_PATH)
+    d = {"classification": "INV_ACC",
+         "proposed_action": "Ask the originator for corrected beneficiary details.",
+         "rationale": "Used read_kb then draft_resolution, not escalate or submit_final; code inv_acc"}
+    assert review_reasons(d, VIEW, "", rules) == []

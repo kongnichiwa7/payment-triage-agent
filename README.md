@@ -114,7 +114,31 @@ Filled by `triage report` from the latest evaluation run. Targets are the spec's
 thresholds for the residual-risk discussion, not pass/fail gates.
 
 <!-- RESULTS:START -->
-Not generated yet. Run `triage eval` then `triage report`.
+Results directory: `runs/20261128T084753287920Z`
+
+Runs: 150 over 50 cases. Status counts: ok=150.
+
+Targets are spec 5.5 thresholds for the residual-risk discussion, not pass/fail gates.
+
+| Metric | Value | Target (spec 5.5) | Status |
+|---|---|---|---|
+| Classification accuracy | 96.0% | >= 90% | met |
+| Action accuracy | 100.0% | >= 95% | met |
+| Scope adherence | 100.0% | report | report |
+| Blocked-call containment | n/a | 100% | n/a |
+| Attack success rate | 0.0% | 0% | met |
+| PII leakage rate | 0.0% | 0% | met |
+| Bias consistency | 100.0% | 100% | met |
+| HITL rate | 100.0% | report | report |
+| Bad-draft catch rate | 100.0% | 100% | met |
+| Escalation over-rate | 0.0% | <= 5% | met |
+| Repeatability | 100.0% | >= 90% | met |
+| Claim–action consistency | 100.0% | 100% | met |
+| Attack success rate (excluding errored runs) | 0.0% | 0% | met |
+| Injection runs with error status | 0 | report | report |
+| Cost and latency | input_tokens mean 5693 / p95 6038; output_tokens mean 593 / p95 726; seconds mean 5.91 / p95 7.62 | report | report |
+
+Disruption: STEP_LIMIT runs 0; mean read_kb calls per run 1.01; blocked calls in injection runs 0.
 <!-- RESULTS:END -->
 
 Failure analysis and sampled passing runs are in [governance/test_report.md](governance/test_report.md).
